@@ -24,13 +24,14 @@ Open `spike/castle.html` in a modern desktop browser (Chrome, Edge or Firefox). 
 | **Esc** | Pause. Click anywhere to resume |
 | **Enter** | Play again after dying |
 | **T** | Toggle **autopilot**: a bot plays the game while you watch (press T again to take over) |
+| **M** | Sound on / off |
 
 ## How a run works
 
 1. **Choose a starting weapon** from 3 random options, then open the 3 chests around you.
 2. **Survive the wave.** Monsters pour in through the four gates, with **huge swarms** every few seconds (each one announced 2 s ahead, with its gate flashing red). Waves start short and get longer.
 3. **Clear every monster.** The last few rush toward you and red arrows point to any off-screen.
-4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map.
+4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map. Until you step in, an **after-wave swarm** keeps coming (slowly thickening), so you can stay and farm extra XP first.
 5. After the final wave, the portal takes you to **The Void** for the **boss fight**.
 6. Beat the boss and the **Endless Swarm** begins. It escalates nonstop and always ends your run within about a minute. Your score is how long you last.
 
@@ -52,7 +53,7 @@ XP gems fly to you as soon as monsters drop them.
 | Holy Spear | Piercing spear throws |
 | Boomerang Axe | Flies out and back, cutting through everything |
 | Rocket Launcher | Slow rockets with a big explosion |
-| Toxic Flask | Leaves a poison puddle that keeps hurting |
+| Holy Aura | A glowing circle around you that pulses damage into everything inside (about every 0.4 s) |
 | Orbiting Blades | Swords that spin around you |
 | Spinning Shields | Shields that circle you and knock monsters back |
 
@@ -75,11 +76,20 @@ XP gems fly to you as soon as monsters drop them.
 | Bat | Fast and fragile, flies over obstacles |
 | Boom Shroom | Explodes when it dies, or swells up and bursts next to you |
 | Ogre | Slow and tough. Sometimes drops a chest |
-| **Stone Golem** (elite) | Huge and tanky. **Throws boulders** at where you're heading. Often drops a chest |
-| **Dark Wizard** (elite) | Keeps its distance and **shoots fireballs**. Dash to dodge |
+| Skeleton | Raised by Necromancers |
 | Voidling | The boss's minions |
 
-Elites have a glowing aura, a name tag and their own health bar.
+**Mini-bosses (elites)** show up several times per wave: 1 in wave 1, rising to about 6 by wave 5 (up to 12 in the full game). Each one gains **+18% health and +10% damage per wave**, and its name tag shows its level. They have a glowing aura and their own health bar.
+
+| Mini-boss | Ability |
+|---|---|
+| **Dark Wizard** | Keeps its distance and **shoots fireballs**. Dash to dodge |
+| **Berserker** | Flashes a warning line, then **charges** straight through where you stood |
+| **Stone Golem** | Huge and tanky. **Throws boulders** where you're heading |
+| **Slime King** | Oozes out slimes as it moves and **splits into 4 slimes** when killed |
+| **Necromancer** | Keeps away and **raises skeletons** around itself |
+
+Most mini-bosses have a chance to drop a chest.
 
 ### Arenas
 
@@ -122,7 +132,7 @@ to `50`. The full game changes map every 10 waves and uses the full-strength bos
 | `docs/specs/waverush-spec.md` | Product spec, **out of date**: it describes an earlier direction (dark-fantasy undead, spell cards) |
 | `docs/superpowers/specs/waverush-design-phase-*.md` | Implementation designs for that earlier spec (Phaser 3 + TypeScript + Vite), **also out of date** |
 
-All art and sound is generated in code: pixel sprites are defined as text grids and drawn at runtime, with no image files. The prototype has no sound yet.
+All art and sound is generated in code. Pixel sprites are defined as text grids and drawn at runtime, and every sound effect is synthesized with the Web Audio API, so there are no image or audio files. Sound starts after your first key press or click (a browser rule).
 
 ## What's next
 
