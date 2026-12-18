@@ -60,6 +60,9 @@ const SPR_SRC = {
   berserker: ['...kkkkkk.....', '..krrRRrrk....', '..krwkkwrk..kk', '..krrrrrrk.kSk', '...kkRRkk.kSSk', '.kkrrrrrrkkSk.', 'krrkRRRRkrrk..', 'kRrkrrrrkRrk..', 'kkkkRRRRkkkk..', '...krrrrk.....', '...kRk.kRk....', '..kkkk.kkkk...'],
   necro: ['....kkkk....', '...kffffk...', '...kfkkfk...', '...kffffk..a', '..kAAAAAAk.k', '.kAaaaaaaAkk', 'kAaaAaaAaaAk', 'kAaaaaaaaaAk', '.kAaaAAaaAk.', '..kAaaaaAk..', '..kAA..AAk..', '..kkk..kkk..'],
   slimeking: ['...k.k.k...', '..kykykyk..', '..kyyyyyk..', '.kkkkkkkkk.', 'kggggggggk.', 'kgwwgggggGk', 'kgwgggggggk', 'kggkgggkggk', 'kggggggggGk', 'kGGGGGGGGGk', '.kkkkkkkkk.'],
+  goblin: ['..k....k..', '.kgk..kgk.', '.kggggggk.', 'kgrgggrgk.', '.kggkkggk.', '..kggggk.k', '.knnnnnnkS', 'kgknnnnkgS', '..kn..nk..', '..kk..kk..'],
+  spider: ['k..k..k..k..', '.k.k..k.k...', '..kkkkkk....', '.kPPPPPPk...', 'kPrPPPPrPk..', 'kPPPPPPPPk..', '.kkPPPPkk...', 'k.k.kk.k.k..', 'k...kk...k..'],
+  imp: ['k.......k', 'kk.kkk.kk', 'krkrrrkrk', 'krrqrqrrk', '.krrrrrk.', 'kkrRRRrkk', 'k.krrrk.k', '...kRk...', '...k.k...'],
   skeleton: ['..kkkk..', '.kffffk.', '.kfkkfk.', '.kffffk.', '..kffk..', '.kfkkfk.', 'kfkffkfk', '..kffk..', '.kf..fk.', '.kk..kk.'],
   golem: ['....kkkkkk....', '...keeeeeek...', '..keqeeeeqek..', '..keeeeeeeEk..', '.kkeeEEEEeEkk.', 'keekeeeeeekEek', 'keeekeeeekeeek', 'kEeekeqqekeeEk', 'kEEkeeeeeekEEk', '.kkkeeeeeekkk.', '...keEkkEek...', '...keEk.keEk..', '..kkkk...kkkk.'],
   ogre: ['....kkkkkk....', '...koooooOk...', '..koowoowoOk..', '..koooooooOk..', '..kowkkkkwOk..', '...kOOOOOOk...', '.kkooooooooOkk', 'kooooooooooOOk', 'koOkooooooOkOk', 'kOk.koooooOk..', '....kOOkOOk...', '....kOk.kOk...', '...kkk...kkk..'],
@@ -262,7 +265,7 @@ const W_DEF = {
   spear: { name: 'Holy Spear', col: '#f2c94c', desc: 'Piercing spear throws', kind: 'lance', cd: 1.0, dmg: 18, speed: 1350 },
   blades: { name: 'Orbiting Blades', col: '#aab7c4', desc: 'Swords spin around you', kind: 'orbit', dmg: 7, or: 72, spin: 3.4 },
   light: { name: 'Lightning Staff', col: '#e6c229', desc: 'Lightning arcs between monsters', kind: 'light', cd: .8, dmg: 9 },
-  shields: { name: 'Spinning Shields', col: '#3f6fd8', desc: 'Shields circle you and knock monsters back', kind: 'shield', dmg: 4, or: 56, spin: 2.2, push: 34 },
+  shields: { name: 'Spinning Shields', col: '#3f6fd8', desc: 'Shields circle you and knock monsters back', kind: 'shield', dmg: 4, or: 95, spin: 2.2, push: 34 },
   axe: { name: 'Boomerang Axe', col: '#c9d1d9', desc: 'Spinning axe flies out and back, cutting through all', kind: 'boomer', cd: 1.3, dmg: 12, speed: 920, range: 480 },
   rocket: { name: 'Rocket Launcher', col: '#e04848', desc: 'Slow rockets with a huge explosion', kind: 'proj', cd: 1.5, dmg: 30, area: 80, speed: 680 },
   aura: { name: 'Holy Aura', col: '#ffd84a', desc: 'A glowing circle around you hurts everything inside', kind: 'aura', dmg: 4, area: 115, tick: 0.4 },
@@ -290,7 +293,7 @@ const AB = {   // plain names: what it is + that it goes up
 const PICKUP_RADIUS = 160;   // magnet is built into the knight
 const ET = {
   slime: { hp: 7, sp: 136, r: 13, dmg: 6, xp: 1, sg: 0.5, sc: 10, spr: 'slime', col: '#6ee05a' },
-  bat: { hp: 4, sp: 178, r: 12, dmg: 5, xp: 1, sg: 0.5, sc: 12, spr: 'bat', col: '#b077ff' },
+  bat: { fly: true, jitter: 0.4, hp: 4, sp: 178, r: 12, dmg: 5, xp: 1, sg: 0.5, sc: 12, spr: 'bat', col: '#b077ff' },
   shroom: { hp: 30, sp: 115, r: 15, dmg: 10, xp: 3, sg: 2, sc: 30, spr: 'shroom', col: '#e04848' },
   boss: { hp: 16000,   // scaled down by startBoss() when FINAL_WAVE is short
     sp: 78, r: 56, dmg: 35, xp: 0, sg: 0, sc: 25000, spr: 'boss', col: '#7244c4', big: true },
@@ -302,6 +305,9 @@ const ET = {
   necro: { hp: 150, sp: 88, r: 22, dmg: 10, xp: 15, sg: 8, sc: 250, spr: 'necro', col: '#5ff07a', elite: true },
   slimeking: { hp: 400, sp: 66, r: 36, dmg: 18, xp: 20, sg: 10, sc: 300, spr: 'slimeking', col: '#6ee05a', big: true, elite: true },
   skeleton: { hp: 6, sp: 150, r: 12, dmg: 7, xp: 1, sg: 0.5, sc: 10, spr: 'skeleton', col: '#f2e6cf' },
+  goblin: { hp: 6, sp: 168, r: 12, dmg: 6, xp: 1, sg: 0.5, sc: 12, spr: 'goblin', col: '#6ee05a' },
+  spider: { hp: 5, sp: 185, r: 12, dmg: 5, xp: 1, sg: 0.5, sc: 12, spr: 'spider', col: '#7244c4', jitter: 0.7 },
+  imp: { hp: 9, sp: 150, r: 12, dmg: 7, xp: 2, sg: 0.7, sc: 15, spr: 'imp', col: '#e04848', fly: true, jitter: 0.25 },
   ogre: { hp: 60, sp: 97, r: 19, dmg: 14, xp: 5, sg: 3, sc: 50, spr: 'ogre', col: '#9bb045' },
 };
 
@@ -527,14 +533,14 @@ function updateEndless(dt) {   // nonstop spawning that keeps escalating until y
   }
   S.spawnT -= dt; S.eSwarmT -= dt; S.eGolemT -= dt;
   if (S.spawnT <= 0 && S.enemies.length < 450) { S.spawnT = Math.max(0.03, 0.18 * Math.pow(0.985, S.endT)); const type = pickType(); spawnAtGate(pickGate(), type, type === 'ogre' || type === 'shroom' ? 1 : 3 + Math.floor(Math.random() * 4)); }
-  if (S.eSwarmT <= 0) { S.eSwarmT = 22; const gi = pickGate(), n = Math.min(250 + Math.floor(S.endT * 3), 450 - S.enemies.length); for (let i = 0; i < n; i++) spawnAtGate(gi, Math.random() < 0.5 ? 'bat' : 'slime', 1, 90); banner('SWARM!', 1.2); S.shake = Math.max(S.shake, 6); }
-  S.eWizT = (S.eWizT ?? 6) - dt; if (S.eWizT <= 0) { S.eWizT = Math.max(3, 8 - S.endT / 15); spawnAtGate(pickGate(), pickElite(99), 1, 10); }
+  if (S.eSwarmT <= 0) { S.eSwarmT = 22; const gi = pickGate(), n = Math.min(250 + Math.floor(S.endT * 3), 450 - S.enemies.length); for (let i = 0; i < n; i++) spawnAtGate(gi, swarmType(), 1, 90); banner('SWARM!', 1.2); S.shake = Math.max(S.shake, 6); }
+  S.eWizT = (S.eWizT ?? 6) - dt; if (S.eWizT <= 0) { S.eWizT = Math.max(3, 8 - S.endT / 15); spawnAtGate(pickGate(), pickElite(99, true), 1, 10); }
   S.pullT = (S.pullT ?? 7) - dt; if (S.pullT <= 0) { S.pullT = 7; for (const o of S.orbs) o.home = true; ring(S.p.x, S.p.y, 260, '#55f5c0', 0.5); banner('XP PULL', 0.8); sfx('pull'); }
-  if (S.eGolemT <= 0) { S.eGolemT = Math.max(10, 28 - S.endT / 20); spawnAtGate(pickGate(), 'golem', 1, 10); }
+  if (S.eGolemT <= 0) { S.eGolemT = Math.max(10, 28 - S.endT / 20); spawnAtGate(pickGate(), pickElite(99, true), 1, 10); }
 }
 function ambushPack(n) {
   const v = view(), side = Math.floor(Math.random() * 4), ex = side === 2 ? v.x - 40 : side === 3 ? v.x + v.w + 40 : v.x + Math.random() * v.w, ey = side === 0 ? v.y - 40 : side === 1 ? v.y + v.h + 40 : v.y + Math.random() * v.h;
-  const x = Math.max(WALL_S + 30, Math.min(MW - WALL_S - 30, ex)), y = Math.max(WALL_T + 30, Math.min(MH - WALL_S - 30, ey)), type = Math.random() < 0.5 ? 'bat' : 'slime';
+  const x = Math.max(WALL_S + 30, Math.min(MW - WALL_S - 30, ex)), y = Math.max(WALL_T + 30, Math.min(MH - WALL_S - 30, ey)), type = swarmType();
   for (let i = 0; i < n; i++) spawnEnemy(type, x + (Math.random() - 0.5) * 90, y + (Math.random() - 0.5) * 90);
 }
 const ELITES = {
@@ -544,7 +550,11 @@ const ELITES = {
   slimeking: { name: 'SLIME KING', aura: '110,224,90', tag: '#b8f5a0', bar: '#6ee05a', from: 2, enter: 'THE SLIME KING OOZES IN', snd: 'squish' },
   necro: { name: 'NECROMANCER', aura: '95,240,122', tag: '#a8f0b8', bar: '#3ac060', from: 3, enter: 'A NECROMANCER RISES', snd: 'magic' },
 };
-function pickElite(w) { const pool = Object.keys(ELITES).filter(k => ELITES[k].from <= w); return pool[Math.floor(Math.random() * pool.length)]; }
+const SWARMERS = [['slime', 1], ['bat', 1], ['goblin', 2], ['spider', 2], ['skeleton', 3], ['imp', 3]];
+function swarmType() { const pool = SWARMERS.filter(([k, w]) => w <= Math.max(2, S.wave)).map(([k]) => k); return pool[Math.floor(Math.random() * pool.length)]; }
+function pickElite(w, meleeOnly) {   // swarms (after-wave and endless) only send mini-bosses that close in
+  if (meleeOnly) return Math.random() < 0.5 ? 'berserker' : 'slimeking';
+  const pool = Object.keys(ELITES).filter(k => ELITES[k].from <= w); return pool[Math.floor(Math.random() * pool.length)]; }
 // "your DPS": damage output of the current build (weapons x attack speed x crits x projectiles), ignoring Surge
 function buildDps() {
   const atk = (1 + 0.10 * lv('atk')) * (1 + 0.03 * (S.level - 1)), dmgM = 1.2 + 0.10 * lv('power');
@@ -590,7 +600,8 @@ function startWave() {
 function pickType() {
   const w = S.wave, r = Math.random() * 100;
   const ogre = w >= 4 ? Math.min(4 + 0.35 * (w - 4), 14) : 0, shroom = w >= 3 ? Math.min(6 + 0.5 * (w - 3), 18) : 0, bat = w >= 2 ? Math.min(25 + 0.7 * (w - 2), 40) : 0;
-  if (r < ogre) return 'ogre'; if (r < ogre + shroom) return 'shroom'; if (r < ogre + shroom + bat) return 'bat'; return 'slime';
+  if (r < ogre) return 'ogre'; if (r < ogre + shroom) return 'shroom'; if (r < ogre + shroom + bat) return Math.random() < 0.6 ? 'bat' : (w >= 3 ? 'imp' : 'bat');
+  const r2 = Math.random(); return w >= 2 && r2 < 0.22 ? 'goblin' : w >= 2 && r2 < 0.42 ? 'spider' : w >= 3 && r2 < 0.55 ? 'skeleton' : 'slime';
 }
 function pickGate() {
   const far = GATES.map((g, i) => i).filter(i => dist(GATES[i], S.p) > 380);
@@ -604,7 +615,7 @@ function spawnAtGate(gi, type, n, spread = 50) {
 function spawnEnemy(type, x, y) {
   const t = ET[type], w = S.wave; let hp = t.hp * (1 + 0.05 * (w - 1) + 0.0006 * (w - 1) ** 2) * (t.elite ? 1 + 0.18 * (w - 1) : 1);   // mini-bosses: +18% health per wave
   hp *= S.hpScale || 1;   // tuned to your DPS after each wave
-  if (S.phase === 'portal') hp *= 1 + S.portalT / 40;
+  if (S.phase === 'portal') hp *= (1 + S.portalT / 40) * (S.portalT > 60 ? 1 + (S.portalT - 60) / 6 : 1);
   S.enemies.push({ type, x, y, r: t.r, hp, max: hp, sp: t.sp * Math.min(1 + 0.006 * (w - 1), 1.3), dmgMul: t.elite ? 1 + 0.1 * (w - 1) : 1, lvl: w, bladeCd: 0, swell: -1, flash: 0, id: ++uid, dead: false, ph: Math.random() * 6.283 });
 }
 
@@ -639,11 +650,12 @@ function update(dt) {
   if (S.phase === 'portal') {   // a portal opens in the middle of the map; walk in to go on
     S.portalT += dt;
     // after-wave swarm: a mini Endless Swarm. It ramps up hard; by ~75 s it overwhelms you, by ~90 s you won't survive outside
-    const pt = S.portalT, ramp = Math.min(1, pt / 75);
+    const pt = S.portalT, ramp = Math.min(1, pt / 75), hard = pt > 60;   // past 1 minute it gets drastically harder
     S.spawnT -= dt; S.pSwarmT = (S.pSwarmT ?? 8) - dt; S.pEliteT = (S.pEliteT ?? 20) - dt;
-    if (S.spawnT <= 0 && S.enemies.length < 450) { S.spawnT = Math.max(0.04, 0.55 * Math.pow(0.965, pt)); const type = pickType(); spawnAtGate(pickGate(), type, type === 'ogre' || type === 'shroom' ? 1 : 3 + Math.floor(Math.random() * (4 + ramp * 6))); }
-    if (S.pSwarmT <= 0) { S.pSwarmT = Math.max(5, 10 - pt / 15); const gi = pickGate(), n = Math.min(Math.floor(80 + 5 * S.wave + pt * 4), 450 - S.enemies.length); for (let i = 0; i < n; i++) spawnAtGate(gi, Math.random() < 0.5 ? 'bat' : 'slime', 1, 90); banner('SWARM!', 1.2); sfx('swarm'); }
-    if (S.pEliteT <= 0) { S.pEliteT = Math.max(8, 20 - pt / 6); spawnAtGate(pickGate(), pickElite(S.wave), 1, 10); }
+    if (S.spawnT <= 0 && S.enemies.length < 450) { S.spawnT = Math.max(0.03, 0.55 * Math.pow(0.965, pt)) * (hard ? 0.35 : 1); const type = pickType(); spawnAtGate(pickGate(), type, type === 'ogre' || type === 'shroom' ? 1 : 3 + Math.floor(Math.random() * (4 + ramp * 6))); }
+    if (hard && !S.pHardWarned) { S.pHardWarned = true; banner('THE SWARM GROWS FURIOUS', 2); sfx('alarm'); }
+    if (S.pSwarmT <= 0) { S.pSwarmT = hard ? 3 : Math.max(5, 10 - pt / 15); const gi = pickGate(), n = Math.min(Math.floor(80 + 5 * S.wave + pt * 4), 450 - S.enemies.length); for (let i = 0; i < n; i++) spawnAtGate(gi, swarmType(), 1, 90); banner('SWARM!', 1.2); sfx('swarm'); }
+    if (S.pEliteT <= 0) { S.pEliteT = hard ? 4 : Math.max(8, 20 - pt / 6); spawnAtGate(pickGate(), pickElite(S.wave, true), 1, 10); }
     if (pt >= 75) {   // past the limit: the swarm overwhelms anyone who stays
       if (!S.pWarned) { S.pWarned = true; banner('THE SWARM IS OVERWHELMING! ENTER THE PORTAL', 2.5); sfx('alarm'); }
       S.p.hp -= stat().maxHp * Math.pow((pt - 75) / 15, 2) * 2.5 * dt;
@@ -697,12 +709,12 @@ function update(dt) {
     if (sw.warned && sw.t <= 0) {
       sw.warned = false; sw.t = sw.every;
       const n = Math.max(0, Math.min(sw.size, 450 - S.enemies.length));
-      const mix = () => { const r = Math.random(); return S.wave >= 3 && r < 0.08 ? 'shroom' : r < 0.55 ? 'bat' : 'slime'; };
+      const mix = () => S.wave >= 3 && Math.random() < 0.08 ? 'shroom' : swarmType();
       for (let i = 0; i < n; i++) spawnAtGate(sw.gate, mix(), 1, 90);
       banner('SWARM!', 1.2); S.shake = Math.max(S.shake, 6); sfx('swarm');
     }
     if (S.toSpawn === 0 && !sw.warned && S.elites.length === 0 && S.enemies.length === 0) {   // cleared only when everything is dead
-      rescaleForDps(); S.score += 100 * S.wave; S.phase = 'portal'; S.portalT = 0; S.spawnT = 1.5; S.pSwarmT = 8; S.pEliteT = 20; S.pWarned = false; sfx('clear');
+      rescaleForDps(); S.score += 100 * S.wave; S.phase = 'portal'; S.portalT = 0; S.spawnT = 1.5; S.pSwarmT = 8; S.pEliteT = 20; S.pWarned = false; S.pHardWarned = false; sfx('clear');
       banner(S.wave === FINAL_WAVE ? 'THE FINAL PORTAL OPENS' : 'WAVE CLEARED: ENTER THE PORTAL', 2.2);
       for (const o of S.orbs) o.home = true;
     }
@@ -742,7 +754,7 @@ function update(dt) {
   for (const e of S.enemies) {
     if (e.dead) continue;
     if (e.flash > 0) e.flash -= dt;
-    e.ph += dt * (e.type === 'bat' ? 14 : 6);
+    e.ph += dt * (e.type === 'bat' || e.type === 'imp' ? 14 : e.type === 'spider' ? 16 : 6);
     if (e.bladeCd > 0) e.bladeCd -= dt;
     if (e.shCd > 0) e.shCd -= dt;
     if (e.boss) { bossAI(e, dt); continue; }
@@ -788,8 +800,8 @@ function update(dt) {
       if (e.throwT <= 0) { e.throwT = 3.4; if (d > 160 && d < 800) { sfx('grunt', e.x, e.y); S.eproj.push({ kind: 'boulder', sx: e.x, sy: e.y - 40, x: e.x, y: e.y, tx: p.x + p.vx * 0.6, ty: p.y + p.vy * 0.6, t: 0, dur: 1.15, r: 105, dmg: 28 * e.dmgMul }); e.throwAnim = 0.3; } }
       if (e.throwAnim > 0) e.throwAnim -= dt;
     }
-    if (e.type === 'bat') { const j = Math.sin(S.t * 7 + e.id) * 0.4; const nx = dx - dy * j, ny = dy + dx * j; dx = nx; dy = ny; }
-    if (e.type !== 'bat' && blocked(e.x + dx * (e.r + 22), e.y + dy * (e.r + 22), e.r)) {
+    if (ET[e.type].jitter) { const j = Math.sin(S.t * (e.type === 'spider' ? 11 : 7) + e.id) * ET[e.type].jitter; const nx = dx - dy * j, ny = dy + dx * j; dx = nx; dy = ny; }
+    if (!ET[e.type].fly && blocked(e.x + dx * (e.r + 22), e.y + dy * (e.r + 22), e.r)) {
       const s = e.id % 2 ? 1.2 : -1.2, c = Math.cos(s), sn = Math.sin(s);
       const nx = dx * c - dy * sn, ny = dx * sn + dy * c; dx = nx; dy = ny;
     }
@@ -801,9 +813,9 @@ function update(dt) {
       const c = grid.get((cx + ix) * 1000 + cy + iy); if (!c) continue;
       for (const o of c) { if (o === e || o.dead) continue; const ox = e.x - o.x, oy = e.y - o.y, dd = Math.hypot(ox, oy), min = e.r + o.r; if (dd > 0 && dd < min) { const push = (min - dd) * 0.5; e.x += ox / dd * push; e.y += oy / dd * push; } }
     }
-    if (e.type !== 'bat') pushOut(e);
+    if (!ET[e.type].fly) pushOut(e);
     else { e.x = Math.max(WALL_S + e.r, Math.min(MW - WALL_S - e.r, e.x)); e.y = Math.max(WALL_T + e.r, Math.min(MH - WALL_S - e.r, e.y)); }
-    if (dist(e, p) < e.r + p.r) hurtPlayer(ET[e.type].dmg * e.dmgMul * (S.phase === 'endless' ? 1 + S.endT / 12 : S.phase === 'portal' ? 1 + S.portalT / 30 : 1));
+    if (dist(e, p) < e.r + p.r) hurtPlayer(ET[e.type].dmg * e.dmgMul * (S.phase === 'endless' ? 1 + S.endT / 12 : S.phase === 'portal' ? (1 + S.portalT / 30) * (S.portalT > 60 ? 1 + (S.portalT - 60) / 8 : 1) : 1));
   }
   S.enemies = S.enemies.filter(e => !e.dead);
 
@@ -1280,6 +1292,9 @@ function drawEnemy(e) {
   if (e.type === 'voidling') oy = Math.sin(e.ph * 0.8) * 4 - 6;
   if (e.type === 'slime') { const b = Math.sin(e.ph); sx = 1 + b * 0.12; sy = 1 - b * 0.12; oy = -Math.max(0, b) * 5; }
   if (e.type === 'bat') { name = Math.sin(e.ph) > 0 ? 'bat' : 'bat2'; oy = Math.sin(e.ph * 0.5) * 4 - 10; }
+  if (e.type === 'imp') { sx = 1 + Math.sin(e.ph) * 0.15; oy = Math.sin(e.ph * 0.5) * 4 - 12; }
+  if (e.type === 'spider') { sy = 1 + Math.sin(e.ph) * 0.12; }
+  if (e.type === 'goblin' || e.type === 'skeleton') oy = -Math.abs(Math.sin(e.ph * 0.9)) * 4;
   if (e.type === 'ogre' || e.type === 'shroom') oy = -Math.abs(Math.sin(e.ph * 0.6)) * 3;
   if (e.type === 'golem') oy = e.throwAnim > 0 ? -10 : -Math.abs(Math.sin(e.ph * 0.35)) * 5;
   if (e.type === 'necro' && e.charging) { ctx.globalAlpha = 0.4 + 0.3 * Math.sin(S.t * 25); ctx.fillStyle = '#5ff07a'; ctx.beginPath(); ctx.arc(e.x, e.y, 46, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
