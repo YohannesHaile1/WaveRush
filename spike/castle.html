@@ -57,6 +57,10 @@ const SPR_SRC = {
   boss: ['..kk........kk..', '.kfk........kfk.', '.kfk.kkkkkk.kfk.', '..kkkEEEEEEkkk..', '...kEeeeeeeEk...', '...kEqkeekqEk...', '...kEeeeeeeEk...', '..kkkEEkkEEkkk..', '.kPPkeeeeeekPPk.', 'kPPkeEeeeeEekPPk', 'kPpkeeeqqeeekpPk', 'kPpkeEeeeeEekpPk', '.kPkeeeeeeeekPk.', '..kkEEkkkkEEkk..', '...kEek..keEk...', '..kkkk....kkkk..'],
   voidling: ['..kkkkk..', '.kPPPPPk.', 'kPpwwwpPk', 'kPpwkwpPk', 'kPpwwwpPk', '.kPPPPPk.', 'kPk.k.kPk', 'k.......k'],
   wizard: ['....kk......', '...kpPk.....', '..kppPPk....', '.kpppPPPk...', 'kkkkkkkkkk..', '..kffffk..q.', '..kfkfkk.kqk', '..kffffk..k.', '.kpppppPk.k.', 'kpppyppPPkk.', 'kpppyppPPk..', '.kpppppPk...', '..kPPPPk....', '..kk..kk....'],
+  berserker: ['...kkkkkk.....', '..krrRRrrk....', '..krwkkwrk..kk', '..krrrrrrk.kSk', '...kkRRkk.kSSk', '.kkrrrrrrkkSk.', 'krrkRRRRkrrk..', 'kRrkrrrrkRrk..', 'kkkkRRRRkkkk..', '...krrrrk.....', '...kRk.kRk....', '..kkkk.kkkk...'],
+  necro: ['....kkkk....', '...kffffk...', '...kfkkfk...', '...kffffk..a', '..kAAAAAAk.k', '.kAaaaaaaAkk', 'kAaaAaaAaaAk', 'kAaaaaaaaaAk', '.kAaaAAaaAk.', '..kAaaaaAk..', '..kAA..AAk..', '..kkk..kkk..'],
+  slimeking: ['...k.k.k...', '..kykykyk..', '..kyyyyyk..', '.kkkkkkkkk.', 'kggggggggk.', 'kgwwgggggGk', 'kgwgggggggk', 'kggkgggkggk', 'kggggggggGk', 'kGGGGGGGGGk', '.kkkkkkkkk.'],
+  skeleton: ['..kkkk..', '.kffffk.', '.kfkkfk.', '.kffffk.', '..kffk..', '.kfkkfk.', 'kfkffkfk', '..kffk..', '.kf..fk.', '.kk..kk.'],
   golem: ['....kkkkkk....', '...keeeeeek...', '..keqeeeeqek..', '..keeeeeeeEk..', '.kkeeEEEEeEkk.', 'keekeeeeeekEek', 'keeekeeeekeeek', 'kEeekeqqekeeEk', 'kEEkeeeeeekEEk', '.kkkeeeeeekkk.', '...keEkkEek...', '...keEk.keEk..', '..kkkk...kkkk.'],
   ogre: ['....kkkkkk....', '...koooooOk...', '..koowoowoOk..', '..koooooooOk..', '..kowkkkkwOk..', '...kOOOOOOk...', '.kkooooooooOkk', 'kooooooooooOOk', 'koOkooooooOkOk', 'kOk.koooooOk..', '....kOOkOOk...', '....kOk.kOk...', '...kkk...kkk..'],
   chest: ['.kkkkkkkkkk.', 'kcccccccccck', 'kcCCCCCCCCck', 'kkkkkyykkkkk', 'kccccyycccck', 'kcccccccccck', 'kCCCCCCCCCCk', '.kkkkkkkkkk.'],
@@ -81,14 +85,13 @@ const SPR_SRC = {
   armor: ['kk.....kk', 'kSkkkkkSk', 'kSsssssSk', '.kSsSsSk.', '.kSsssSk.', '.kSsSsSk.', '..kSSSk..', '...kkk...'],
   axe: ['..kkk..', '.kssSk.', 'kssSSkk', 'kSSknnk', '.kk.nk.', '....nk.', '....kk.'],
   rocket: ['.kkk.....', 'krrrkkkk.', 'kwwrssssk', 'krrrkkkk.', '.kkk.....'],
-  flask: ['..kk..', '..kk..', '.kggk.', 'kgggGk', 'kggGGk', '.kkkk.'],
   // ornate staffs: crystal in a gold claw, gem collar, wooden shaft with a leather grip
   staffF: ['...k.k...', '..kYkYk..', '.kYkrkYk.', '.kYrqrYk.', 'kYrqwqrYk', 'kYrqqqrYk', '.kYRrRYk.', '..kYYYk..', '...kyk...', '..kyrYk..', '...knk...', '...knk...', '...kck...', '...kCk...', '...kck...', '...kCk...', '...knk...', '...knk...', '...knk...', '...kNk...', '..kYyYk..', '...kkk...'],
   staffL: ['...k.k...', '..kYkYk..', '.kYkUkYk.', '.kYUuUYk.', 'kYUuwuUYk', 'kYUuuuUYk', '.kYUUUYk.', '..kYYYk..', '...kyk...', '..kyuYk..', '...knk...', '...knk...', '...kck...', '...kCk...', '...kck...', '...kCk...', '...knk...', '...knk...', '...knk...', '...kNk...', '..kYyYk..', '...kkk...'],
   boot: ['.kkkk...', '.knnk...', '.knnk...', '.knnk...', '.knnnkkk', 'knnnnnnk', 'kNNNNNNk', 'kkkkkkkk'],
 };
 const SPR = {};
-for (const k in SPR_SRC) { const sc = k === 'boss' ? PX * 3 : k === 'golem' ? PX * 2.4 : k === 'wizard' ? PX * 2 : PX; SPR[k] = makeSprite(SPR_SRC[k], sc); SPR[k + '_w'] = makeSprite(SPR_SRC[k], sc, 'white'); }
+for (const k in SPR_SRC) { const sc = k === 'boss' ? PX * 3 : k === 'golem' ? PX * 2.4 : k === 'slimeking' ? PX * 2.6 : k === 'wizard' || k === 'necro' || k === 'berserker' ? PX * 2 : PX; SPR[k] = makeSprite(SPR_SRC[k], sc); SPR[k + '_w'] = makeSprite(SPR_SRC[k], sc, 'white'); }
 SPR.statue = makeSprite(SPR_SRC.knight, PX + 1, 'stone');
 function spr(name, x, y, o = {}) {
   const c = SPR[name]; ctx.save(); ctx.translate(Math.round(x), Math.round(y));
@@ -260,9 +263,9 @@ const W_DEF = {
   blades: { name: 'Orbiting Blades', col: '#aab7c4', desc: 'Swords spin around you', kind: 'orbit', dmg: 7, or: 72, spin: 3.4 },
   light: { name: 'Lightning Staff', col: '#e6c229', desc: 'Lightning arcs between monsters', kind: 'light', cd: .8, dmg: 9 },
   shields: { name: 'Spinning Shields', col: '#3f6fd8', desc: 'Shields circle you and knock monsters back', kind: 'shield', dmg: 4, or: 56, spin: 2.2, push: 34 },
-  axe: { name: 'Boomerang Axe', col: '#c9d1d9', desc: 'Spinning axe flies out and back, cutting through all', kind: 'boomer', cd: 1.3, dmg: 12, speed: 640, range: 380 },
+  axe: { name: 'Boomerang Axe', col: '#c9d1d9', desc: 'Spinning axe flies out and back, cutting through all', kind: 'boomer', cd: 1.3, dmg: 12, speed: 640, range: 480 },
   rocket: { name: 'Rocket Launcher', col: '#e04848', desc: 'Slow rockets with a huge explosion', kind: 'proj', cd: 1.5, dmg: 30, area: 80, speed: 460 },
-  flask: { name: 'Toxic Flask', col: '#6ee05a', desc: 'Leaves a poison puddle that keeps hurting', kind: 'flask', cd: 1.8, dmg: 5, area: 62, du: 3 },
+  aura: { name: 'Holy Aura', col: '#ffd84a', desc: 'A glowing circle around you hurts everything inside', kind: 'aura', dmg: 4, area: 115, tick: 0.4 },
   uzi: { name: 'Uzi SMG', col: '#f2c94c', desc: 'Spray of fast bullets, low damage each', kind: 'proj', cd: .085, dmg: 2.4, area: 0, speed: 820, spread: 0.13 },
 };
 // each weapon level-up = small rolled boosts: damage + size, plus ONE bonus (projectile, attack speed or crit)
@@ -295,7 +298,12 @@ const ET = {
     sp: 78, r: 56, dmg: 35, xp: 0, sg: 0, sc: 25000, spr: 'boss', col: '#7244c4', big: true },
   voidling: { hp: 10, sp: 175, r: 12, dmg: 8, xp: 2, sg: 1, sc: 20, spr: 'voidling', col: '#9b4cff' },
   wizard: { hp: 90, sp: 100, r: 24, dmg: 8, xp: 8, sg: 4, sc: 150, spr: 'wizard', col: '#b077ff', elite: true },
-  golem: { hp: 450, sp: 62, r: 40, dmg: 30, xp: 25, sg: 15, sc: 300, spr: 'golem', col: '#8a8a94', big: true },
+  // (more elites below)
+  golem: { hp: 450, sp: 62, r: 40, dmg: 30, xp: 25, sg: 15, sc: 300, spr: 'golem', col: '#8a8a94', big: true, elite: true },
+  berserker: { hp: 240, sp: 92, r: 26, dmg: 18, xp: 15, sg: 8, sc: 250, spr: 'berserker', col: '#e04848', elite: true },
+  necro: { hp: 150, sp: 88, r: 22, dmg: 10, xp: 15, sg: 8, sc: 250, spr: 'necro', col: '#5ff07a', elite: true },
+  slimeking: { hp: 400, sp: 66, r: 36, dmg: 18, xp: 20, sg: 10, sc: 300, spr: 'slimeking', col: '#6ee05a', big: true, elite: true },
+  skeleton: { hp: 6, sp: 150, r: 12, dmg: 7, xp: 1, sg: 0.5, sc: 10, spr: 'skeleton', col: '#f2e6cf' },
   ogre: { hp: 60, sp: 97, r: 19, dmg: 14, xp: 5, sg: 3, sc: 50, spr: 'ogre', col: '#9bb045' },
 };
 
@@ -353,12 +361,109 @@ function placeChest(minD, maxD) {
   }
 }
 
+
+// ---------- sound effects: everything is synthesized with Web Audio (no sound files) ----------
+const SFX = (() => {
+  let ac = null, out = null, noiseBuf = null, muted = false, busyUntil = [];
+  const last = {}, xpChain = { n: 0, t: 0 };
+  // minimum gap between repeats of the same sound (seconds) keeps swarms from turning into noise
+  const GAP = { laser: 0.05, uzi: 0.07, hit: 0.1, crit: 0.14, pop: 0.075, xp: 0.06, clink: 0.08, orb: 0.09, fireball: 0.08, zap: 0.08, thud: 0.06, boom: 0.07, bigboom: 0.12, rocket: 0.1, glass: 0.12, throw: 0.1, aura: 0.3, squish: 0.08 };
+  function init() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+    if (!AC) return;
+    ac = new AC();
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 6;
+    out = ac.createGain(); out.gain.value = 0.5; out.connect(comp); comp.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function env(g, t0, peak, dur, attack = 0.004) {   // quick attack, exponential fade
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t0 + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + attack + dur);
+  }
+  function tone(type, f0, f1, dur, vol, delay = 0, filt) {
+    const t0 = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(Math.max(1, f0), t0); o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t0 + dur);
+    env(g, t0, vol, dur);
+    if (filt) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filt; o.connect(f); f.connect(g); } else o.connect(g);
+    g.connect(out); o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function noise(dur, vol, type, f0, f1, delay = 0, q = 1) {
+    const t0 = ac.currentTime + delay, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = noiseBuf; f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(Math.max(1, f0), t0); f.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t0 + dur);
+    env(g, t0, vol, dur); src.connect(f); f.connect(g); g.connect(out);
+    src.start(t0, Math.random() * 0.5); src.stop(t0 + dur + 0.05);
+  }
+  const R = {   // recipes: v = volume scale (distance falloff)
+    laser: v => { tone('square', 1500, 280, 0.09, 0.07 * v, 0, 3000); tone('sine', 900, 200, 0.08, 0.05 * v); },
+    uzi: v => { noise(0.04, 0.12 * v, 'highpass', 2500, 1800); tone('square', 220, 120, 0.03, 0.05 * v, 0, 1200); },
+    fireball: v => { noise(0.22, 0.12 * v, 'bandpass', 500, 1400, 0, 2); tone('sawtooth', 160, 90, 0.18, 0.04 * v, 0, 600); },
+    boom: v => { noise(0.35, 0.35 * v, 'lowpass', 1800, 80); tone('sine', 110, 40, 0.3, 0.25 * v); },
+    bigboom: v => { noise(0.6, 0.5 * v, 'lowpass', 2200, 60); tone('sine', 90, 30, 0.55, 0.4 * v); },
+    rocket: v => { tone('sine', 140, 60, 0.12, 0.2 * v); noise(0.4, 0.1 * v, 'bandpass', 900, 3000, 0.02, 1.5); },
+    spear: v => { noise(0.2, 0.12 * v, 'bandpass', 2400, 700, 0, 4); tone('triangle', 700, 350, 0.15, 0.04 * v); },
+    axe: v => { for (let i = 0; i < 4; i++) noise(0.05, 0.08 * v, 'bandpass', 1200, 900, i * 0.07, 3); },
+    throw: v => noise(0.15, 0.08 * v, 'bandpass', 1500, 600, 0, 2),
+    aura: v => { tone('sine', 300, 360, 0.14, 0.035 * v); tone('triangle', 600, 720, 0.1, 0.015 * v); },
+    glass: v => { for (const [f, d] of [[2900, 0], [3700, 0.03], [2400, 0.06]]) tone('sine', f, f * 0.95, 0.12, 0.06 * v, d); noise(0.18, 0.1 * v, 'highpass', 4000, 3000); tone('sine', 300, 600, 0.2, 0.05 * v, 0.1); },
+    zap: v => { for (let i = 0; i < 5; i++) noise(0.03, 0.14 * v, 'bandpass', 3000 + Math.random() * 2000, 1500, i * 0.025, 6); tone('sawtooth', 900, 200, 0.12, 0.04 * v, 0, 2500); },
+    clink: v => { tone('triangle', 2200 + Math.random() * 600, 1800, 0.08, 0.05 * v); tone('sine', 3300, 3000, 0.05, 0.03 * v); },
+    hit: v => noise(0.04, 0.07 * v, 'bandpass', 1200, 700, 0, 3),
+    crit: v => { tone('square', 1800, 2600, 0.06, 0.05 * v, 0, 4000); noise(0.05, 0.08 * v, 'highpass', 3000, 2000); },
+    pop: v => { const f = 300 + Math.random() * 250; tone('sine', f * 2, f, 0.07, 0.08 * v); noise(0.05, 0.05 * v, 'lowpass', 1500, 400); },
+    squish: v => { noise(0.3, 0.3 * v, 'lowpass', 900, 120); tone('sine', 180, 50, 0.25, 0.2 * v); },
+    crumble: v => { for (let i = 0; i < 5; i++) noise(0.12, 0.2 * v, 'lowpass', 700, 150, i * 0.06); tone('sine', 70, 35, 0.5, 0.3 * v); },
+    hurt: v => { tone('sawtooth', 260, 90, 0.18, 0.12 * v, 0, 900); noise(0.1, 0.15 * v, 'lowpass', 900, 200); },
+    dash: v => noise(0.18, 0.12 * v, 'bandpass', 600, 2600, 0, 1.2),
+    xp: v => { const now = ac.currentTime; xpChain.n = now - xpChain.t < 0.4 ? Math.min(xpChain.n + 1, 18) : 0; xpChain.t = now; const f = 880 * Math.pow(2, xpChain.n / 12); tone('sine', f, f * 1.02, 0.06, 0.04 * v); },
+    levelup: v => { [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, 0.18, 0.08 * v, i * 0.07)); },
+    chest: v => { [784, 988, 1175, 1568].forEach((f, i) => tone('sine', f, f, 0.15, 0.07 * v, i * 0.05)); noise(0.3, 0.04 * v, 'highpass', 5000, 7000); },
+    pick: v => { tone('triangle', 660, 990, 0.08, 0.08 * v); },
+    wavestart: v => { tone('sawtooth', 196, 196, 0.6, 0.06 * v, 0, 900); tone('sawtooth', 294, 294, 0.6, 0.05 * v, 0.05, 900); },
+    alarm: v => { for (let i = 0; i < 3; i++) { tone('square', 740, 740, 0.12, 0.05 * v, i * 0.3, 2000); tone('square', 520, 520, 0.12, 0.05 * v, i * 0.3 + 0.15, 2000); } },
+    swarm: v => { noise(0.9, 0.18 * v, 'lowpass', 400, 120); tone('sawtooth', 70, 55, 0.8, 0.06 * v, 0, 300); },
+    clear: v => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone('sine', f, f, 0.25, 0.07 * v, i * 0.08)); },
+    portal: v => { tone('sine', 200, 1200, 0.7, 0.1 * v); noise(0.7, 0.06 * v, 'bandpass', 400, 3000, 0, 2); },
+    stomp: v => { tone('sine', 60, 35, 0.4, 0.35 * v); noise(0.25, 0.15 * v, 'lowpass', 500, 100); },
+    grunt: v => { tone('sawtooth', 110, 70, 0.25, 0.1 * v, 0, 500); },
+    thud: v => { tone('sine', 90, 40, 0.3, 0.3 * v); noise(0.25, 0.2 * v, 'lowpass', 1200, 100); },
+    wizcast: v => { tone('sine', 400, 1600, 0.2, 0.06 * v); tone('triangle', 600, 2000, 0.2, 0.04 * v, 0.03); },
+    magic: v => { [880, 1320, 1760].forEach((f, i) => tone('sine', f, f * 0.98, 0.2, 0.05 * v, i * 0.06)); },
+    roar: v => { tone('sawtooth', 90, 55, 1.1, 0.18 * v, 0, 700); tone('sawtooth', 93, 58, 1.1, 0.14 * v, 0.02, 700); noise(1.0, 0.12 * v, 'lowpass', 600, 150); },
+    charge: v => { tone('sawtooth', 70, 160, 0.6, 0.12 * v, 0, 800); },
+    slam: v => { tone('sine', 70, 30, 0.5, 0.45 * v); noise(0.4, 0.3 * v, 'lowpass', 1500, 80); },
+    whistle: v => { for (let i = 0; i < 3; i++) tone('sine', 2200 - i * 200, 500, 1.0, 0.03 * v, i * 0.15); },
+    orb: v => { tone('sine', 520, 380, 0.08, 0.035 * v); },
+    teleport: v => { tone('sine', 1600, 200, 0.4, 0.08 * v); noise(0.3, 0.06 * v, 'bandpass', 3000, 600, 0, 3); },
+    surge: v => { tone('sawtooth', 200, 900, 0.5, 0.08 * v, 0, 2500); tone('sine', 400, 1800, 0.5, 0.06 * v); },
+    pull: v => { tone('sine', 600, 1400, 0.3, 0.06 * v); },
+    gameover: v => { [392, 330, 262, 196].forEach((f, i) => tone('triangle', f, f * 0.97, 0.35, 0.09 * v, i * 0.22)); },
+    bossdie: v => { noise(1.4, 0.4 * v, 'lowpass', 2000, 50); tone('sawtooth', 120, 30, 1.4, 0.2 * v, 0, 600); [523, 659, 784].forEach((f, i) => tone('sine', f, f, 0.4, 0.06 * v, 1 + i * 0.12)); },
+  };
+  function play(name, x, y) {
+    if (!ac || muted || !R[name]) return;
+    const now = ac.currentTime;
+    if (last[name] !== undefined && now - last[name] < (GAP[name] || 0.02)) return;
+    let v = 1;
+    if (x !== undefined && typeof S !== 'undefined' && S) { const d = Math.hypot(x - S.p.x, y - S.p.y); if (d > 1150) return; v = 1 - d / 1300; }
+    busyUntil = busyUntil.filter(t => t > now);
+    if (busyUntil.length >= 26 && v < 0.9) return;   // too many voices: drop quiet, far-away sounds first
+    last[name] = now; busyUntil.push(now + 0.25);
+    try { R[name](v); } catch (err) { /* never let audio break the game */ }
+  }
+  return { init, play, toggle() { muted = !muted; return muted; }, get muted() { return muted; }, names: () => Object.keys(R) };
+})();
+const sfx = (name, x, y) => SFX.play(name, x, y);
+
 // ---------- combat ----------
 function hurt(e, amt, el, critChance) {
   if (e.dead) return;
   let m = 1;
   if (e.stun > 0) m *= 1.5;
   const crit = Math.random() < critChance;
+  sfx(crit ? 'crit' : 'hit', e.x, e.y);
   if (crit) { m *= 2; if (S.texts.length < 60) S.texts.push({ x: e.x, y: e.y - e.r, v: Math.round(amt * m), t: 0 }); }
   e.hp -= amt * m; e.flash = 0.07;
   if (e.hp <= 0) kill(e);
@@ -369,22 +474,25 @@ function kill(e) {
   S.kills++; S.score += t.sc;
   S.orbs.push({ x: e.x, y: e.y, v: t.xp, home: true, ph: Math.random() * 6 });   // flies to you immediately
   if (S.surgeT <= 0) S.surge = Math.min(100, S.surge + t.sg);
-  particles(e.x, e.y, t.col, 6, 140);
+  particles(e.x, e.y, t.col, 6, 140); sfx('pop', e.x, e.y);
   if (e.type === 'shroom') burst(e, false);
   if (e.type === 'ogre' && Math.random() < 0.12) S.chests.push({ x: e.x, y: e.y, bob: 0 });
   if (e.boss) onBossDeath(e);
-  if (e.type === 'golem') { S.shake = Math.max(S.shake, 10); particles(e.x, e.y, '#b8b8c0', 30, 260); if (Math.random() < 0.6) S.chests.push({ x: e.x, y: e.y, bob: 0 }); }
+  if (e.type === 'slimeking') { for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283; spawnEnemy('slime', e.x + Math.cos(a) * 40, e.y + Math.sin(a) * 40); const sl = S.enemies[S.enemies.length - 1]; sl.hp = sl.max = sl.hp * 3; } if (Math.random() < 0.5) S.chests.push({ x: e.x, y: e.y, bob: 0 }); }
+  if ((e.type === 'berserker' || e.type === 'necro') && Math.random() < 0.35) S.chests.push({ x: e.x, y: e.y, bob: 0 });
+  if (e.type === 'golem') { sfx('crumble', e.x, e.y); S.shake = Math.max(S.shake, 10); particles(e.x, e.y, '#b8b8c0', 30, 260); if (Math.random() < 0.6) S.chests.push({ x: e.x, y: e.y, bob: 0 }); }
 }
 function burst(e, hurtsPlayer) {
-  ring(e.x, e.y, 90, '#e04848', 0.4); particles(e.x, e.y, '#ff9a6a', 16, 220); S.shake = Math.max(S.shake, 4);
+  sfx('squish', e.x, e.y); ring(e.x, e.y, 90, '#e04848', 0.4); particles(e.x, e.y, '#ff9a6a', 16, 220); S.shake = Math.max(S.shake, 4);
   for (const o of S.enemies) if (o !== e && !o.dead && dist(o, e) < 90) hurt(o, 60, 'toxic', 0);
   if (hurtsPlayer && dist(S.p, e) < 90) hurtPlayer(25, true);
 }
 function hurtPlayer(a, force) {
   if (S.p.inv > 0 && !force) return;
   a *= Math.pow(0.94, lv('armor'));   // Armor
+  sfx('hurt');
   S.p.hp -= a; S.p.inv = 0.5; S.shake = Math.max(S.shake, 6); S.red = 0.25;
-  if (S.p.hp <= 0) { S.p.hp = 0; S.dead = true; }
+  if (S.p.hp <= 0) { S.p.hp = 0; S.dead = true; sfx('gameover'); }
 }
 
 // ---------- waves: monsters pour in through the 4 gates ----------
@@ -395,10 +503,10 @@ function startBoss() {
   spawnAtGate(0, 'boss', 1, 0); const b = S.enemies[S.enemies.length - 1];
   if (FINAL_WAVE < 50) { b.hp = b.max = 2400 * FINAL_WAVE; }   // test boss sized for an early build
   Object.assign(b, { boss: true, state: 'walk', stT: 2.5, enraged: false, stun: 0, dir: 0, dist: 0, phase: 1, last: '' });
-  S.bossRef = b; banner('BOSS: THE DREAD COLOSSUS', 3); S.shake = Math.max(S.shake, 12);
+  S.bossRef = b; sfx('roar'); banner('BOSS: THE DREAD COLOSSUS', 3); S.shake = Math.max(S.shake, 12);
 }
 function onBossDeath(b) {
-  S.bossRef = null; S.shake = Math.max(S.shake, 16); particles(b.x, b.y, '#b077ff', 60, 320);
+  S.bossRef = null; sfx('bossdie'); S.shake = Math.max(S.shake, 16); particles(b.x, b.y, '#b077ff', 60, 320);
   for (let i = 0; i < 40; i++) { const a = Math.random() * 6.283, d = 30 + Math.random() * 120; S.orbs.push({ x: b.x + Math.cos(a) * d, y: b.y + Math.sin(a) * d, v: 12, home: true, ph: Math.random() * 6 }); }
   for (let i = 0; i < 4; i++) placeChest(120, 400);
   for (const e of S.enemies) if (e !== b) e.dead = true;
@@ -406,21 +514,21 @@ function onBossDeath(b) {
 }
 function startEndless() {
   S.endlessNext = false; S.phase = 'endless'; S.endT = 0; S.darkWarned = false; S.pullT = 7; S.eWizT = 6; S.spawnT = 0.5; S.eSwarmT = 15; S.eGolemT = 25;
-  banner('THE ENDLESS SWARM', 3); S.shake = Math.max(S.shake, 10);
+  banner('THE ENDLESS SWARM', 3); sfx('roar'); S.shake = Math.max(S.shake, 10);
 }
 function updateEndless(dt) {   // nonstop spawning that keeps escalating until you die
   S.endT += dt; S.wave = FINAL_WAVE + 1 + Math.floor(S.endT / 5);    // drives monster toughness
   // the darkness: from 40 s a health drain ramps up until nothing can out-heal it (dead by ~60 s)
   if (S.endT >= 40) {
-    if (!S.darkWarned) { S.darkWarned = true; banner('THE DARKNESS CLOSES IN', 2.5); }
+    if (!S.darkWarned) { S.darkWarned = true; banner('THE DARKNESS CLOSES IN', 2.5); sfx('alarm'); }
     const maxHp = stat().maxHp; S.p.hp -= maxHp * Math.pow((S.endT - 40) / 20, 2) * 2.5 * dt;
-    if (S.p.hp <= 0) { S.p.hp = 0; S.dead = true; }
+    if (S.p.hp <= 0) { S.p.hp = 0; S.dead = true; sfx('gameover'); }
   }
   S.spawnT -= dt; S.eSwarmT -= dt; S.eGolemT -= dt;
   if (S.spawnT <= 0 && S.enemies.length < 450) { S.spawnT = Math.max(0.03, 0.18 * Math.pow(0.985, S.endT)); const type = pickType(); spawnAtGate(pickGate(), type, type === 'ogre' || type === 'shroom' ? 1 : 3 + Math.floor(Math.random() * 4)); }
   if (S.eSwarmT <= 0) { S.eSwarmT = 22; const gi = pickGate(), n = Math.min(250 + Math.floor(S.endT * 3), 450 - S.enemies.length); for (let i = 0; i < n; i++) spawnAtGate(gi, Math.random() < 0.5 ? 'bat' : 'slime', 1, 90); banner('SWARM!', 1.2); S.shake = Math.max(S.shake, 6); }
-  S.eWizT = (S.eWizT ?? 6) - dt; if (S.eWizT <= 0) { S.eWizT = Math.max(3, 8 - S.endT / 15); spawnAtGate(pickGate(), 'wizard', 1, 10); }
-  S.pullT = (S.pullT ?? 7) - dt; if (S.pullT <= 0) { S.pullT = 7; for (const o of S.orbs) o.home = true; ring(S.p.x, S.p.y, 260, '#55f5c0', 0.5); banner('XP PULL', 0.8); }
+  S.eWizT = (S.eWizT ?? 6) - dt; if (S.eWizT <= 0) { S.eWizT = Math.max(3, 8 - S.endT / 15); spawnAtGate(pickGate(), pickElite(99), 1, 10); }
+  S.pullT = (S.pullT ?? 7) - dt; if (S.pullT <= 0) { S.pullT = 7; for (const o of S.orbs) o.home = true; ring(S.p.x, S.p.y, 260, '#55f5c0', 0.5); banner('XP PULL', 0.8); sfx('pull'); }
   if (S.eGolemT <= 0) { S.eGolemT = Math.max(10, 28 - S.endT / 20); spawnAtGate(pickGate(), 'golem', 1, 10); }
 }
 function ambushPack(n) {
@@ -428,6 +536,14 @@ function ambushPack(n) {
   const x = Math.max(WALL_S + 30, Math.min(MW - WALL_S - 30, ex)), y = Math.max(WALL_T + 30, Math.min(MH - WALL_S - 30, ey)), type = Math.random() < 0.5 ? 'bat' : 'slime';
   for (let i = 0; i < n; i++) spawnEnemy(type, x + (Math.random() - 0.5) * 90, y + (Math.random() - 0.5) * 90);
 }
+const ELITES = {
+  wizard: { name: 'DARK WIZARD', aura: '176,119,255', tag: '#d6b0ff', bar: '#b077ff', from: 1, enter: 'A DARK WIZARD APPEARS', snd: 'magic' },
+  berserker: { name: 'BERSERKER', aura: '240,80,70', tag: '#ff9a8a', bar: '#e04848', from: 1, enter: 'A BERSERKER CHARGES IN', snd: 'grunt' },
+  golem: { name: 'STONE GOLEM', aura: '240,150,60', tag: '#ffc070', bar: '#e0a040', from: 2, enter: 'A STONE GOLEM APPROACHES', snd: 'stomp' },
+  slimeking: { name: 'SLIME KING', aura: '110,224,90', tag: '#b8f5a0', bar: '#6ee05a', from: 2, enter: 'THE SLIME KING OOZES IN', snd: 'squish' },
+  necro: { name: 'NECROMANCER', aura: '95,240,122', tag: '#a8f0b8', bar: '#3ac060', from: 3, enter: 'A NECROMANCER RISES', snd: 'magic' },
+};
+function pickElite(w) { const pool = Object.keys(ELITES).filter(k => ELITES[k].from <= w); return pool[Math.floor(Math.random() * pool.length)]; }
 function startWave() {
   S.wave++; const w = S.wave;
   S.toSpawn = Math.round(210 + 21 * (w - 1) + 0.2 * (w - 1) ** 2);
@@ -436,10 +552,10 @@ function startWave() {
   S.spawnEvery = windowLen0 / events;
   const windowLen = events * S.spawnEvery;
   S.elites = [];
-  for (let i = 0; i < (w >= 2 ? 1 + Math.floor((w - 2) / 8) : 0); i++) S.elites.push({ t: 3 + Math.random() * Math.max(3, windowLen - 3), type: 'golem' });
-  for (let i = 0; i < (w >= 2 ? Math.min(8, 1 + Math.floor(w / 2)) : 0); i++) S.elites.push({ t: 2 + Math.random() * Math.max(3, windowLen - 2), type: 'wizard' });
+  const nElites = w === 1 ? 1 : Math.min(12, 1 + Math.floor(w * 1.1));   // more mini-bosses as the waves climb
+  for (let i = 0; i < nElites; i++) S.elites.push({ t: 2 + Math.random() * Math.max(3, windowLen - 2), type: pickElite(w) });
   S.waveT = 0; S.swarm = { t: 2.5 + Math.random(), gate: -1, warned: false, size: 100 + 15 * (w - 1), every: Math.max(5, 9 - 0.1 * w) };
-  S.phase = 'wave'; S.spawnT = 0.3; banner('WAVE ' + w);
+  S.phase = 'wave'; S.spawnT = 0.3; banner('WAVE ' + w); sfx('wavestart');
   for (let i = 0; i < 3; i++) ambushPack(12 + 2 * w);   // open every wave with monsters already on you
   if (w > 1) placeChest(300, 800);
 }
@@ -458,8 +574,8 @@ function spawnAtGate(gi, type, n, spread = 50) {
   for (let i = 0; i < n; i++) spawnEnemy(type, g.x + (horiz ? (Math.random() - .5) * spread * 2 : (Math.random() * 30)), g.y + (horiz ? Math.random() * 30 * (gi === 0 ? 1 : -1) : (Math.random() - .5) * spread * 2));
 }
 function spawnEnemy(type, x, y) {
-  const t = ET[type], w = S.wave, hp = t.hp * (1 + 0.05 * (w - 1) + 0.0006 * (w - 1) ** 2);
-  S.enemies.push({ type, x, y, r: t.r, hp, max: hp, sp: t.sp * Math.min(1 + 0.006 * (w - 1), 1.3), bladeCd: 0, swell: -1, flash: 0, id: ++uid, dead: false, ph: Math.random() * 6.283 });
+  const t = ET[type], w = S.wave, hp = t.hp * (1 + 0.05 * (w - 1) + 0.0006 * (w - 1) ** 2) * (t.elite ? 1 + 0.18 * (w - 1) : 1);   // mini-bosses: +18% health per wave
+  S.enemies.push({ type, x, y, r: t.r, hp, max: hp, sp: t.sp * Math.min(1 + 0.006 * (w - 1), 1.3), dmgMul: t.elite ? 1 + 0.1 * (w - 1) : 1, lvl: w, bladeCd: 0, swell: -1, flash: 0, id: ++uid, dead: false, ph: Math.random() * 6.283 });
 }
 
 // ---------- update ----------
@@ -492,8 +608,13 @@ function update(dt) {
 
   if (S.phase === 'portal') {   // a portal opens in the middle of the map; walk in to go on
     S.portalT += dt;
+    // after-wave swarm: monsters keep coming (and slowly thicken) until you step into the portal, so you can farm XP
+    S.spawnT -= dt; S.pSwarmT = (S.pSwarmT ?? 12) - dt;
+    if (S.spawnT <= 0 && S.enemies.length < 260) { S.spawnT = Math.max(0.18, 0.7 - S.portalT * 0.012); const type = pickType(); spawnAtGate(pickGate(), type, type === 'ogre' || type === 'shroom' ? 1 : 3 + Math.floor(Math.random() * 4)); }
+    if (S.pSwarmT <= 0) { S.pSwarmT = 15; const gi = pickGate(), n = Math.min(60 + 6 * S.wave + Math.floor(S.portalT), 300 - S.enemies.length); for (let i = 0; i < n; i++) spawnAtGate(gi, Math.random() < 0.5 ? 'bat' : 'slime', 1, 90); banner('SWARM!', 1.2); sfx('swarm'); }
     if (S.portalT > 1 && dist(p, { x: CX, y: CY }) < 60) {
       const areaEnd = S.wave % AREA_LEN === 0 || S.wave === FINAL_WAVE;
+      sfx('portal');
       if (areaEnd) { S.phase = 'travel'; S.travelT = 3; S.traveled = false; } else { startWave(); }
     }
   }
@@ -519,8 +640,8 @@ function update(dt) {
       spawnAtGate(pickGate(), type, n); S.toSpawn -= n;
     }
     for (let i = S.elites.length - 1; i >= 0; i--) if (S.waveT >= S.elites[i].t) {
-      const el = S.elites.splice(i, 1)[0]; spawnAtGate(pickGate(), el.type, 1, 10);
-      if (el.type === 'golem') { banner('A STONE GOLEM APPROACHES', 1.6); S.shake = Math.max(S.shake, 8); } else banner('A DARK WIZARD APPEARS', 1.3);
+      const el = S.elites.splice(i, 1)[0], info = ELITES[el.type]; spawnAtGate(pickGate(), el.type, 1, 10); sfx(info.snd);
+      banner(info.enter, 1.4); if (el.type === 'golem' || el.type === 'slimeking') S.shake = Math.max(S.shake, 8);
     }
     // never leave the screen empty for long: a pack bursts in from just past the screen edge
     { const v = view(), seen = S.enemies.some(e => e.x > v.x - 40 && e.x < v.x + v.w + 40 && e.y > v.y - 40 && e.y < v.y + v.h + 40);
@@ -534,17 +655,17 @@ function update(dt) {
     }
     const sw = S.swarm;   // big swarms keep coming every ~5-9 s while the wave is spawning
     if (S.toSpawn > 0 || sw.warned) sw.t -= dt;
-    if (!sw.warned && sw.t <= 2 && S.toSpawn > 0) { sw.warned = true; sw.gate = pickGate(); banner('HUGE SWARM INCOMING: ' + GATES[sw.gate].name + ' GATE', 2); }
+    if (!sw.warned && sw.t <= 2 && S.toSpawn > 0) { sw.warned = true; sw.gate = pickGate(); sfx('alarm'); banner('HUGE SWARM INCOMING: ' + GATES[sw.gate].name + ' GATE', 2); }
     if (sw.warned) S.gateFlash[sw.gate] = Math.max(S.gateFlash[sw.gate], 0.2);
     if (sw.warned && sw.t <= 0) {
       sw.warned = false; sw.t = sw.every;
       const n = Math.max(0, Math.min(sw.size, 450 - S.enemies.length));
       const mix = () => { const r = Math.random(); return S.wave >= 3 && r < 0.08 ? 'shroom' : r < 0.55 ? 'bat' : 'slime'; };
       for (let i = 0; i < n; i++) spawnAtGate(sw.gate, mix(), 1, 90);
-      banner('SWARM!', 1.2); S.shake = Math.max(S.shake, 6);
+      banner('SWARM!', 1.2); S.shake = Math.max(S.shake, 6); sfx('swarm');
     }
     if (S.toSpawn === 0 && !sw.warned && S.elites.length === 0 && S.enemies.length === 0) {   // cleared only when everything is dead
-      S.score += 100 * S.wave; S.phase = 'portal'; S.portalT = 0;
+      S.score += 100 * S.wave; S.phase = 'portal'; S.portalT = 0; S.spawnT = 2.5; S.pSwarmT = 12; sfx('clear');
       banner(S.wave === FINAL_WAVE ? 'THE FINAL PORTAL OPENS' : 'WAVE CLEARED: ENTER THE PORTAL', 2.2);
       for (const o of S.orbs) o.home = true;
     }
@@ -553,11 +674,6 @@ function update(dt) {
   castWeapons(dt, st);
 
   for (const pr of S.proj) {
-    if (pr.flask) {   // lobbed flask -> poison puddle
-      pr.t += dt; const k = Math.min(1, pr.t / pr.dur); pr.x = pr.sx + (pr.tx - pr.sx) * k; pr.y = pr.sy + (pr.ty - pr.sy) * k - Math.sin(k * Math.PI) * 80;
-      if (k >= 1) { pr.dead = true; S.areas.push({ x: pr.tx, y: pr.ty, w: pr.r, du: pr.du, d: pr.d, t: 0, tick: 0, ti: 0.3 / pr.rate, crit: pr.crit, poison: true }); particles(pr.tx, pr.ty, '#6ee05a', 14, 160); }
-      continue;
-    }
     if (pr.boomer) {   // out to range, then back to the knight; hits each monster once per leg
       pr.spin += dt * 18;
       if (pr.out) { pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.travelled += Math.hypot(pr.vx, pr.vy) * dt; if (pr.travelled >= pr.range) { pr.out = false; pr.hit.clear(); } }
@@ -575,7 +691,7 @@ function update(dt) {
     if (pr.life > 0) for (const e of S.enemies) if (!e.dead && dist(e, pr) < e.r + 6) { target = e; break; }
     if (target || pr.life <= 0) {
       pr.dead = true;
-      if (pr.r > 0) { if (pr.w === 'rocket') { S.shake = Math.max(S.shake, 4); particles(pr.x, pr.y, '#8a8a94', 10, 200); } ring(pr.x, pr.y, pr.r, '#f18f3a', 0.2); particles(pr.x, pr.y, '#ffb347', 6, 140); for (const e of S.enemies) if (!e.dead && dist(e, pr) < pr.r + e.r) hurt(e, pr.d, 'fire', pr.crit); }
+      if (pr.r > 0) { sfx(pr.w === 'rocket' ? 'bigboom' : 'boom', pr.x, pr.y); if (pr.w === 'rocket') { S.shake = Math.max(S.shake, 4); particles(pr.x, pr.y, '#8a8a94', 10, 200); } ring(pr.x, pr.y, pr.r, '#f18f3a', 0.2); particles(pr.x, pr.y, '#ffb347', 6, 140); for (const e of S.enemies) if (!e.dead && dist(e, pr) < pr.r + e.r) hurt(e, pr.d, 'fire', pr.crit); }
       else if (target) { hurt(target, pr.d, 'laser', pr.crit); particles(pr.x, pr.y, pr.w === 'uzi' ? '#ffd84a' : '#ff8fa3', pr.w === 'uzi' ? 1 : 3, 90); }
     }
   }
@@ -605,11 +721,34 @@ function update(dt) {
       const away = tail ? 1 : d < 260 ? -1 : d > 420 ? 1 : 0, sx = -dy, sy = dx, side = e.id % 2 ? 1 : -1, strafe = tail ? 0 : 0.7;
       dx = dx * away + sx * side * strafe; dy = dy * away + sy * side * strafe; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
       if (e.castT <= 0.5 && d < 700) e.charging = true;
-      if (e.castT <= 0) { e.castT = 2.2; e.charging = false; if (d < 700) { const a = Math.atan2(p.y - e.y, p.x - e.x); for (const off of S.wave >= 8 ? [-0.18, 0, 0.18] : [0]) S.eproj.push({ kind: 'fire', x: e.x, y: e.y - 20, vx: Math.cos(a + off) * 270, vy: Math.sin(a + off) * 270, r: 16, dmg: 14, life: 3.5 }); } }
+      if (e.castT <= 0) { e.castT = 2.2; e.charging = false; if (d < 700) { sfx('wizcast', e.x, e.y); const a = Math.atan2(p.y - e.y, p.x - e.x); for (const off of S.wave >= 8 ? [-0.18, 0, 0.18] : [0]) S.eproj.push({ kind: 'fire', x: e.x, y: e.y - 20, vx: Math.cos(a + off) * 270, vy: Math.sin(a + off) * 270, r: 16, dmg: 14 * e.dmgMul, life: 3.5 }); } }
+    }
+    if (e.type === 'berserker') {   // flashes a warning line, then charges straight at you
+      e.bsT = (e.bsT ?? 2.5) - dt;
+      if (!e.bs && e.bsT <= 0 && d > 140 && d < 650) { e.bs = 'tel'; e.bsT = 0.7; e.dir = Math.atan2(p.y - e.y, p.x - e.x); sfx('charge', e.x, e.y); }
+      else if (e.bs === 'tel' && e.bsT <= 0) { e.bs = 'dash'; e.bsT = Math.min(1.1, (d + 120) / 720); }   // charge runs past where you stood
+      else if (e.bs === 'dash') {
+        const nx = e.x + Math.cos(e.dir) * 720 * dt, ny = e.y + Math.sin(e.dir) * 720 * dt;
+        if (e.bsT <= 0 || blocked(nx, ny, e.r * 0.6)) { e.bs = null; e.bsT = 3.2; if (e.bsT > 0) S.shake = Math.max(S.shake, 3); } else { e.x = nx; e.y = ny; }
+        if (dist(e, p) < e.r + p.r && p.inv <= 0) { hurtPlayer(30 * e.dmgMul); const kx = p.x - e.x, ky = p.y - e.y, kl = Math.hypot(kx, ky) || 1; p.x += kx / kl * 70; p.y += ky / kl * 70; pushOut(p); }
+        pushOut(e); continue;
+      }
+      if (e.bs === 'tel') continue;   // plants its feet while the warning shows
+    }
+    if (e.type === 'necro') {   // keeps away and raises skeletons
+      e.castT = (e.castT ?? 2) - dt;
+      const tail = S.phase === 'wave' && S.toSpawn === 0 && S.enemies.length <= 10, away = tail ? 1 : d < 300 ? -1 : d > 460 ? 1 : 0, side = e.id % 2 ? 1 : -1, strafe = tail ? 0 : 0.6;
+      const sx = -dy, sy = dx; dx = dx * away + sx * side * strafe; dy = dy * away + sy * side * strafe; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+      if (e.castT <= 0.6 && S.enemies.length < 430) e.charging = true;
+      if (e.castT <= 0) { e.castT = 5; e.charging = false; if (S.enemies.length < 430 && !tail) { const n = 4 + Math.floor(S.wave / 3); sfx('magic', e.x, e.y); for (let i = 0; i < n; i++) { const a = i / n * 6.283; spawnEnemy('skeleton', e.x + Math.cos(a) * 60, e.y + Math.sin(a) * 60); } particles(e.x, e.y, '#5ff07a', 24, 200); } }
+    }
+    if (e.type === 'slimeking') {   // oozes out slimes as it goes
+      e.castT = (e.castT ?? 3) - dt;
+      if (e.castT <= 0) { e.castT = 4; if (S.enemies.length < 430 && !(S.phase === 'wave' && S.toSpawn === 0 && S.enemies.length <= 10)) { for (let i = 0; i < 3; i++) spawnEnemy('slime', e.x + (Math.random() - 0.5) * 70, e.y + (Math.random() - 0.5) * 70); sfx('squish', e.x, e.y); } }
     }
     if (e.type === 'golem') {   // hurls boulders that land where you were standing
       e.throwT = (e.throwT ?? 2.5) - dt;
-      if (e.throwT <= 0) { e.throwT = 3.4; if (d > 160 && d < 800) { S.eproj.push({ kind: 'boulder', sx: e.x, sy: e.y - 40, x: e.x, y: e.y, tx: p.x + p.vx * 0.6, ty: p.y + p.vy * 0.6, t: 0, dur: 1.15, r: 105, dmg: 28 }); e.throwAnim = 0.3; } }
+      if (e.throwT <= 0) { e.throwT = 3.4; if (d > 160 && d < 800) { sfx('grunt', e.x, e.y); S.eproj.push({ kind: 'boulder', sx: e.x, sy: e.y - 40, x: e.x, y: e.y, tx: p.x + p.vx * 0.6, ty: p.y + p.vy * 0.6, t: 0, dur: 1.15, r: 105, dmg: 28 * e.dmgMul }); e.throwAnim = 0.3; } }
       if (e.throwAnim > 0) e.throwAnim -= dt;
     }
     if (e.type === 'bat') { const j = Math.sin(S.t * 7 + e.id) * 0.4; const nx = dx - dy * j, ny = dy + dx * j; dx = nx; dy = ny; }
@@ -627,7 +766,7 @@ function update(dt) {
     }
     if (e.type !== 'bat') pushOut(e);
     else { e.x = Math.max(WALL_S + e.r, Math.min(MW - WALL_S - e.r, e.x)); e.y = Math.max(WALL_T + e.r, Math.min(MH - WALL_S - e.r, e.y)); }
-    if (dist(e, p) < e.r + p.r) hurtPlayer(ET[e.type].dmg * (S.phase === 'endless' ? 1 + S.endT / 12 : 1));
+    if (dist(e, p) < e.r + p.r) hurtPlayer(ET[e.type].dmg * e.dmgMul * (S.phase === 'endless' ? 1 + S.endT / 12 : 1));
   }
   S.enemies = S.enemies.filter(e => !e.dead);
 
@@ -638,14 +777,14 @@ function update(dt) {
       if (Math.hypot(q.x - p.x, q.y - p.y) < q.r + p.r) { q.dead = true; if (p.inv <= 0) hurtPlayer(q.dmg); particles(q.x, q.y, '#c07cff', 10, 150); }
       if (q.life <= 0 || q.x < WALL_S || q.x > MW - WALL_S || q.y < WALL_T || q.y > MH - WALL_S) q.dead = true; }
     else { q.t += dt; const k = Math.min(1, q.t / q.dur); q.x = q.sx + (q.tx - q.sx) * k; q.y = q.sy + (q.ty - q.sy) * k; q.h = q.meteor ? (1 - k) * 700 : Math.sin(k * Math.PI) * 160; if (q.meteor) { q.x = q.tx + (1 - k) * 260; q.y = q.ty; }
-      if (k >= 1) { q.dead = true; ring(q.tx, q.ty, q.r, '#b8b8c0', 0.35); particles(q.tx, q.ty, '#8a8a94', 22, 220); S.shake = Math.max(S.shake, 5); if (Math.hypot(q.tx - p.x, q.ty - p.y) < q.r + p.r && p.inv <= 0) hurtPlayer(q.dmg); } }
+      if (k >= 1) { q.dead = true; sfx('thud', q.tx, q.ty); ring(q.tx, q.ty, q.r, '#b8b8c0', 0.35); particles(q.tx, q.ty, '#8a8a94', 22, 220); S.shake = Math.max(S.shake, 5); if (Math.hypot(q.tx - p.x, q.ty - p.y) < q.r + p.r && p.inv <= 0) hurtPlayer(q.dmg); } }
   }
   S.eproj = S.eproj.filter(q => !q.dead);
 
   for (const o of S.orbs) {
     const d = dist(o, p); o.ph += dt * 4;
     if (o.home || d < PICKUP_RADIUS) { o.home = true; const v = 900 * dt; o.x += (p.x - o.x) / (d || 1) * Math.min(v, d); o.y += (p.y - o.y) / (d || 1) * Math.min(v, d); }
-    if (d < p.r + 10) { o.dead = true; S.xp += o.v * (1 + 0.12 * lv('xpgain')); }
+    if (d < p.r + 10) { o.dead = true; sfx('xp'); S.xp += o.v * (1 + 0.12 * lv('xpgain')); }
   }
   S.orbs = S.orbs.filter(o => !o.dead);
   while (S.xp >= need(S.level)) { S.xp -= need(S.level); S.level++; S.pending++; }
@@ -658,8 +797,8 @@ function update(dt) {
   S.texts = S.texts.filter(tx => tx.t < 0.6);
 
   if (!S.dead && !S.offer) {
-    if (S.chestQueue > 0) { S.chestQueue--; S.offer = { src: 'chest', cards: draw3() }; }
-    else if (S.pending > 0) { S.pending--; S.offer = { src: 'level', cards: draw3() }; }
+    if (S.chestQueue > 0) { S.chestQueue--; S.offer = { src: 'chest', cards: draw3() }; sfx('chest'); }
+    else if (S.pending > 0) { S.pending--; S.offer = { src: 'level', cards: draw3() }; sfx('levelup'); }
   }
 }
 
@@ -674,7 +813,7 @@ function bossAI(b, dt) {
   if (ph > b.phase) {   // phase change: roar, shockwave, summon
     b.phase = ph; b.state = 'roar'; b.stT = 1.2; b.enraged = ph === 3;
     banner(ph === 2 ? 'PHASE 2: THE VOID STIRS' : 'FINAL PHASE: THE COLOSSUS IS ENRAGED!', 2); S.shake = Math.max(S.shake, 14);
-    shockwave(b.x, b.y); bossSummon(8 + 4 * ph);
+    shockwave(b.x, b.y); bossSummon(8 + 4 * ph); sfx('roar');
   }
   b.stT -= dt;
   const pickAttack = () => {   // shuffle bag: every attack of the phase comes up before any repeats
@@ -689,11 +828,11 @@ function bossAI(b, dt) {
       if (d < b.r + p.r) hurtPlayer(ph === 3 ? 30 : 22);
       if (b.stT <= 0) {
         const a = pickAttack();
-        if (a === 'charge') { b.state = 'chargeTel'; b.stT = 0.85 / fast; b.charges = ph; b.dir = Math.atan2(p.y - b.y, p.x - b.x); }
-        else if (a === 'meteors') { b.state = 'meteors'; b.stT = 0.6; banner('METEOR RAIN', 1); }
+        if (a === 'charge') { sfx('charge', b.x, b.y); b.state = 'chargeTel'; b.stT = 0.85 / fast; b.charges = ph; b.dir = Math.atan2(p.y - b.y, p.x - b.x); }
+        else if (a === 'meteors') { sfx('whistle'); b.state = 'meteors'; b.stT = 0.6; banner('METEOR RAIN', 1); }
         else if (a === 'shockwave') { b.state = 'slamTel'; b.stT = 0.8 / fast; }
         else if (a === 'spiral') { b.state = 'spiral'; b.stT = 2.6; b.spin = Math.random() * 6.283; b.shotT = 0; }
-        else if (a === 'teleport') { b.state = 'vanish'; b.stT = 0.6; }
+        else if (a === 'teleport') { sfx('teleport', b.x, b.y); b.state = 'vanish'; b.stT = 0.6; }
       }
       break;
     }
@@ -701,7 +840,7 @@ function bossAI(b, dt) {
     case 'charge': {
       const step = 760 * fast * dt, nx = b.x + Math.cos(b.dir) * step, ny = b.y + Math.sin(b.dir) * step;
       const wall = nx < WALL_S + b.r || nx > MW - WALL_S - b.r || ny < WALL_T + b.r || ny > MH - WALL_S - b.r;
-      if (blocked(nx, ny, b.r * 0.6) || wall) { b.state = 'stunned'; b.stT = 1.8; b.stun = 1.8; S.shake = Math.max(S.shake, 12); particles(b.x, b.y, '#b8b8c0', 30, 260); banner('STUNNED!', 1); }
+      if (blocked(nx, ny, b.r * 0.6) || wall) { sfx('slam', b.x, b.y); b.state = 'stunned'; b.stT = 1.8; b.stun = 1.8; S.shake = Math.max(S.shake, 12); particles(b.x, b.y, '#b8b8c0', 30, 260); banner('STUNNED!', 1); }
       else {
         b.x = nx; b.y = ny; b.dist += step;
         if (b.dist > 900) { b.charges--; if (b.charges > 0) { b.state = 'chargeTel'; b.stT = 0.5 / fast; b.dir = Math.atan2(p.y - b.y, p.x - b.x); } else { b.state = 'walk'; b.stT = 1.4 / fast; } }
@@ -711,7 +850,7 @@ function bossAI(b, dt) {
     }
     case 'stunned': b.stun = b.stT; if (b.stT <= 0) { b.state = 'walk'; b.stT = 1.2 / fast; b.stun = 0; } break;
     case 'slamTel':
-      if (b.stT <= 0) { ring(b.x, b.y, 170, '#9b4cff', 0.4); particles(b.x, b.y, '#b8b8c0', 26, 300); S.shake = Math.max(S.shake, 10); if (dist(b, p) < 170 + p.r && p.inv <= 0) hurtPlayer(26, true); shockwave(b.x, b.y); b.state = 'walk'; b.stT = 1.6 / fast; }
+      if (b.stT <= 0) { sfx('slam', b.x, b.y); ring(b.x, b.y, 170, '#9b4cff', 0.4); particles(b.x, b.y, '#b8b8c0', 26, 300); S.shake = Math.max(S.shake, 10); if (dist(b, p) < 170 + p.r && p.inv <= 0) hurtPlayer(26, true); shockwave(b.x, b.y); b.state = 'walk'; b.stT = 1.6 / fast; }
       break;
     case 'meteors':
       if (b.stT <= 0) {
@@ -725,7 +864,7 @@ function bossAI(b, dt) {
       break;
     case 'spiral':   // stands still and sprays a rotating spiral of void orbs
       b.shotT -= dt; b.spin += dt * (1.6 + 0.4 * ph);
-      if (b.shotT <= 0) { b.shotT = 0.14 / fast; const arms = 2 + ph; for (let k = 0; k < arms; k++) { const a = b.spin + k * 6.283 / arms; S.eproj.push({ kind: 'fire', void: true, x: b.x, y: b.y - 20, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, r: 13, dmg: 12, life: 4 }); } }
+      if (b.shotT <= 0) { sfx('orb', b.x, b.y); b.shotT = 0.14 / fast; const arms = 2 + ph; for (let k = 0; k < arms; k++) { const a = b.spin + k * 6.283 / arms; S.eproj.push({ kind: 'fire', void: true, x: b.x, y: b.y - 20, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, r: 13, dmg: 12, life: 4 }); } }
       if (b.stT <= 0) { b.state = 'walk'; b.stT = 1.3 / fast; }
       break;
     case 'vanish':   // teleport strike: fade out, reappear beside the knight, slam
@@ -750,7 +889,7 @@ function castWeapons(dt, st) {
       w.ang += def.spin * Math.min(rate, 3) * dt;
       for (let i = 0; i < n; i++) {
         const a = w.ang + i * 6.283 / n, x = p.x + Math.cos(a) * or, y = p.y + Math.sin(a) * or;
-        for (const e of S.enemies) if (!e.dead && e.bladeCd <= 0 && Math.hypot(e.x - x, e.y - y) < e.r + 12) { hurt(e, dmg, 'steel', crit); e.bladeCd = 0.4 / rate; }
+        for (const e of S.enemies) if (!e.dead && e.bladeCd <= 0 && Math.hypot(e.x - x, e.y - y) < e.r + 12) { sfx('clink', e.x, e.y); hurt(e, dmg, 'steel', crit); e.bladeCd = 0.4 / rate; }
       }
       continue;
     }
@@ -763,50 +902,53 @@ function castWeapons(dt, st) {
           if (e.dead || e.shCd > 0) continue;
           const d = Math.hypot(e.x - x, e.y - y);
           if (d < e.r + 16) {
-            hurt(e, dmg, 'steel', crit); e.shCd = 0.3 / rate;
-            const kx = e.x - p.x, ky = e.y - p.y, kl = Math.hypot(kx, ky) || 1, push = def.push * area * (e.type === 'golem' ? 0.25 : e.boss ? 0 : 1);
+            sfx('clink', e.x, e.y); hurt(e, dmg, 'steel', crit); e.shCd = 0.3 / rate;
+            const kx = e.x - p.x, ky = e.y - p.y, kl = Math.hypot(kx, ky) || 1, push = def.push * area * (e.boss ? 0 : ET[e.type].elite ? 0.25 : 1);
             e.x += kx / kl * push; e.y += ky / kl * push; particles(x, y, '#9fc0ff', 3, 90);
           }
         }
       }
       continue;
     }
+    if (def.kind === 'aura') {   // pulses every 0.4 s (faster with attack speed); projectiles widen it 10% each
+      w.auraR = def.area * area * (1 + 0.1 * nproj); w.pulse = Math.max(0, (w.pulse || 0) - dt);
+      w.cd -= dt; if (w.cd > 0) continue;
+      w.cd = def.tick / rate; let hitAny = false;
+      for (const e of S.enemies) if (!e.dead && dist(e, p) < w.auraR + e.r) { hurt(e, dmg, 'holy', crit); hitAny = true; }
+      if (hitAny) { w.pulse = 0.25; sfx('aura'); }
+      continue;
+    }
     w.cd -= dt;
     if (w.cd > 0) continue;
     if (def.kind === 'boomer') {
-      const n = 1 + nproj, t0 = S.enemies.filter(e => !e.dead && dist(e, p) < 520).sort((a, b) => dist(a, p) - dist(b, p))[0];
+      const n = 1 + nproj, t0 = S.enemies.filter(e => !e.dead && dist(e, p) < 700).sort((a, b) => dist(a, p) - dist(b, p))[0];
       if (!t0 && aimMode !== 'manual') { w.cd = 0; continue; }
       const base = aimMode === 'manual' ? aimAngle(p) : Math.atan2(t0.y - p.y, t0.x - p.x);
+      sfx('axe');
       for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * 0.5; S.proj.push({ x: p.x, y: p.y, vx: Math.cos(a) * def.speed, vy: Math.sin(a) * def.speed, d: dmg, r: 0, boomer: true, out: true, travelled: 0, range: def.range * area, life: 5, crit, hit: new Set(), w: w.id, spin: 0 }); }
-      w.cd = def.cd / rate; continue;
-    }
-    if (def.kind === 'flask') {
-      const t0 = S.enemies.filter(e => !e.dead && dist(e, p) < 560).sort((a, b) => dist(a, p) - dist(b, p))[Math.floor(Math.random() * 3)];
-      if (!t0) { w.cd = 0; continue; }
-      for (let i = 0; i < 1 + nproj; i++) { const tx = t0.x + (i ? (Math.random() - 0.5) * 160 : 0), ty = t0.y + (i ? (Math.random() - 0.5) * 160 : 0); S.proj.push({ x: p.x, y: p.y, sx: p.x, sy: p.y, tx, ty, t: 0, dur: 0.5, flask: true, d: dmg, r: def.area * area, du: def.du, crit, rate, w: w.id }); }
       w.cd = def.cd / rate; continue;
     }
     if (def.kind === 'proj' || def.kind === 'lance') {
       const n = 1 + nproj, pierce = def.kind === 'lance', angles = [];
       if (aimMode === 'manual') { const base = aimAngle(p); for (let i = 0; i < n; i++) angles.push(base + (i - (n - 1) / 2) * 0.14); }
       else {
-        const targets = S.enemies.filter(e => !e.dead && dist(e, p) < (pierce ? 750 : 620)).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, n);
+        const targets = S.enemies.filter(e => !e.dead && dist(e, p) < (pierce ? 950 : 800)).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, n);
         if (!targets.length) { w.cd = 0; continue; }
         for (let i = 0; i < n; i++) { const t = targets[i] || targets[0]; let a = Math.atan2(t.y - p.y, t.x - p.x); if (!targets[i]) a += (i % 2 ? 1 : -1) * 0.21 * i; angles.push(a); }
       }
-      for (let a of angles) { if (def.spread) a += (Math.random() - 0.5) * 2 * def.spread; S.proj.push({ x: p.x, y: p.y, vx: Math.cos(a) * def.speed, vy: Math.sin(a) * def.speed, d: dmg, r: def.area ? def.area * area : 0, life: pierce ? 0.9 : 0.85, crit, pierce, hit: pierce ? new Set() : null, w: w.id }); }
-      p.aim = angles[0];
+      for (let a of angles) { if (def.spread) a += (Math.random() - 0.5) * 2 * def.spread; S.proj.push({ x: p.x, y: p.y, vx: Math.cos(a) * def.speed, vy: Math.sin(a) * def.speed, d: dmg, r: def.area ? def.area * area : 0, life: pierce ? 1.1 : 1.1, crit, pierce, hit: pierce ? new Set() : null, w: w.id }); }
+      p.aim = angles[0]; sfx(w.id === 'laser' ? 'laser' : w.id === 'uzi' ? 'uzi' : w.id === 'rocket' ? 'rocket' : w.id === 'spear' ? 'spear' : 'fireball');
     } else if (def.kind === 'light') {
-      const pool = S.enemies.filter(e => !e.dead && dist(e, p) < 420);
+      const pool = S.enemies.filter(e => !e.dead && dist(e, p) < 560);
       if (!pool.length) { w.cd = 0; continue; }
       let cur = pool[Math.floor(Math.random() * pool.length)]; const hitSet = new Set([cur]), pts = [{ x: p.x, y: p.y - 20 }, { x: cur.x, y: cur.y }];
       hurt(cur, dmg, 'light', crit);
       for (let i = 0; i < 2 + nproj; i++) {
-        let best = null, bd = 170;
+        let best = null, bd = 210;
         for (const e of S.enemies) if (!e.dead && !hitSet.has(e)) { const d = dist(e, cur); if (d < bd) { bd = d; best = e; } }
         if (!best) break; hitSet.add(best); pts.push({ x: best.x, y: best.y }); hurt(best, dmg, 'light', crit); cur = best;
       }
-      S.bolts.push({ pts, t: 0 });
+      S.bolts.push({ pts, t: 0 }); sfx('zap');
     }
     w.cd = def.cd / rate; w.castFx = 0.18;
   }
@@ -830,6 +972,7 @@ function draw3() {
 }
 function choose(i) {
   const c = S.offer && S.offer.cards[i]; if (!c) return;
+  sfx('pick');
   const wasStart = S.offer.src === 'start';
   if (c.k === 'weapon') { S.weapons.push(newWeapon(c.id)); if (S.weapons.length === 3) { S.locked = true; banner('LOADOUT LOCKED', 2); } }
   else if (c.k === 'up') { const w = S.weapons.find(w => w.id === c.wid); w.lv++; for (const r of c.rolls) w[r.k] += r.v; }
@@ -875,7 +1018,7 @@ function drawIcon(icon, x, y, s) {
     case 'regen': spr('heart', x - 4 * s, y, { sx: s, sy: s }); px(x + 10 * s, y - 14 * s, 4 * s, 12 * s, '#5ff07a'); px(x + 6 * s, y - 10 * s, 12 * s, 4 * s, '#5ff07a'); break;
     case 'w_axe': spr('axe', x, y, { sx: s, sy: s, rot: -0.4 }); break;
     case 'w_rocket': spr('rocket', x, y, { sx: s, sy: s, rot: -0.5 }); break;
-    case 'w_flask': spr('flask', x, y, { sx: s, sy: s }); break;
+    case 'w_aura': ctx.lineWidth = 3 * s; for (const [r, c] of [[18, '#c49a2a'], [12, '#f2c94c'], [6, '#fff3a0']]) { ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(x, y, r * s, 0, 6.283); ctx.stroke(); } px(x - 2 * s, y - 2 * s, 4 * s, 4 * s, '#ffffff'); px(x + 14 * s, y - 16 * s, 3 * s, 3 * s, '#fff3a0'); px(x - 17 * s, y + 12 * s, 3 * s, 3 * s, '#fff3a0'); break;
     case 'fan': for (const a of [-0.5, 0, 0.5]) spr('knife', x + Math.sin(a) * 14 * s, y - Math.cos(a) * 4 * s, { sx: s * 0.8, sy: s * 0.8, rot: a - 1.5708 }); break;
     case 'rings': ctx.lineWidth = 3 * s; for (const [r, c] of [[8, '#3a9a2e'], [15, '#6ee05a'], [22, '#a8f09a']]) { ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(x, y, r * s, 0, 6.283); ctx.stroke(); } break;
     case 'wingboot': spr('boot', x + 4 * s, y + 2 * s, { sx: s, sy: s }); for (let i = 0; i < 4; i++) px(x - 18 * s + i * 3 * s, y - 10 * s + i * 4 * s, 9 * s - i * 2 * s, 3 * s, '#ffffff'); break;
@@ -890,8 +1033,8 @@ function botSteer(dt) {
   const p = S.p; let fx = 0, fy = 0;
   // keep away from monsters (elites and the boss count for more)
   for (const e of S.enemies) {
-    const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1, range = e.boss ? 420 : e.type === 'golem' ? 260 : 200;
-    if (d < range) { const w = (e.boss ? 4 : ET[e.type].elite || e.type === 'golem' ? 2 : 1) * (1 - d / range); fx += dx / d * w; fy += dy / d * w; }
+    const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1, range = e.boss ? 420 : ET[e.type].big ? 270 : ET[e.type].elite ? 230 : 200;
+    if (d < range) { const w = (e.boss ? 4 : ET[e.type].elite ? 2 : 1) * (1 - d / range); fx += dx / d * w; fy += dy / d * w; }
   }
   // dodge hostile attacks
   for (const q of S.eproj) {
@@ -906,6 +1049,11 @@ function botSteer(dt) {
       if (!q.hit && d > q.r && d - q.r < 75) tryDash((q.x - p.x) / d, (q.y - p.y) / d);
     }
   }
+  // berserker charges: step out of the lane
+  for (const e of S.enemies) if (e.type === 'berserker' && e.bs) {
+    const cx = Math.cos(e.dir), cy = Math.sin(e.dir), rx = p.x - e.x, ry = p.y - e.y, along = rx * cx + ry * cy, perp = -rx * cy + ry * cx;
+    if (along > -30 && along < 560 && Math.abs(perp) < e.r + 50) { const sd = perp >= 0 ? 1 : -1; fx += -cy * sd * 5; fy += cx * sd * 5; if (e.bs === 'dash' && along < 200) tryDash(-cy * sd, cx * sd); }
+  }
   // boss telegraphs: get out of the charge lane, back away from slams
   const b = S.bossRef;
   if (b && !b.dead) {
@@ -917,7 +1065,7 @@ function botSteer(dt) {
   }
   // goals: portal > chests > last stragglers > kite around the arena
   let gx = null, gy = null, gw = 1.2;
-  if (S.phase === 'portal') { gx = CX; gy = CY; gw = 3.5; }
+  if (S.phase === 'portal' && S.portalT > 8) { gx = CX; gy = CY; gw = 3.5; }   // farm a little, then go
   else if (S.chests.length) { const c = S.chests.reduce((a, c2) => dist(c2, p) < dist(a, p) ? c2 : a); if (dist(c, p) < 1100) { gx = c.x; gy = c.y; gw = 2; } }
   if (gx === null && S.phase === 'wave' && S.toSpawn === 0 && S.enemies.length && S.enemies.length <= 10) { const e = S.enemies.reduce((a, e2) => dist(e2, p) < dist(a, p) ? e2 : a); gx = e.x; gy = e.y; gw = 1.5; }
   if (gx === null) { const a = Math.atan2(p.y - CY, p.x - CX) + 0.9 * botMem.side; gx = CX + Math.cos(a) * 470; gy = CY + Math.sin(a) * 340; }
@@ -936,7 +1084,7 @@ function botSteer(dt) {
   if (botMem.stuckT > 0.35) { botMem.side *= -1; botMem.sideT = 0.6; botMem.stuckT = 0; }
   if (botMem.sideT > 0) { botMem.sideT -= dt; const l = Math.hypot(fx, fy) || 1, ox = fx; fx += -fy / l * 2.5 * botMem.side; fy += ox / l * 2.5 * botMem.side; }
   botMem.flipT -= dt; if (botMem.flipT <= 0) { botMem.flipT = 6 + Math.random() * 6; botMem.side *= -1; }
-  if (S.surge >= 100 && S.surgeT <= 0) { S.surge = 0; S.surgeT = 8; banner('SURGE!', 1.2); }
+  if (S.surge >= 100 && S.surgeT <= 0) { S.surge = 0; S.surgeT = 8; banner('SURGE!', 1.2); sfx('surge'); }
   return [fx, fy];
 }
 function botPickCard() {   // new weapons first, then the weakest weapon, then strong abilities
@@ -955,11 +1103,14 @@ function tryDash(hx, hy) {   // null on an axis = follow the held keys on that a
   if (hx === null) hx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   if (hy === null) hy = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
   const l = Math.hypot(hx, hy) || 1;
+  sfx('dash');
   p.dx = hx / l; p.dy = hy / l; p.dashT = DASH_TIME; p.dashCd = DASH_CD; if (hx) p.face = Math.sign(hx); p.inv = Math.max(p.inv, DASH_TIME + 0.05);
   particles(p.x, p.y + 16, '#b8b8c0', 8, 120);
 }
 addEventListener('keydown', e => {
   keys[e.code] = true;
+  SFX.init();   // browsers only allow audio after the player interacts
+  if (e.code === 'KeyM' && !e.repeat) banner(SFX.toggle() ? 'SOUND OFF' : 'SOUND ON', 1.2);
 
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyT' && !e.repeat) { botOn = !botOn; if (botOn) { aimMode = 'auto'; cv.style.cursor = 'default'; } banner(botOn ? 'AUTOPILOT ON' : 'YOU HAVE CONTROL', 1.5); }
@@ -971,7 +1122,7 @@ addEventListener('keydown', e => {
   }
   if (e.code === 'Escape') S.paused = !S.paused;
   if (e.code === 'KeyE') { aimMode = aimMode === 'auto' ? 'manual' : 'auto'; cv.style.cursor = aimMode === 'manual' ? 'crosshair' : 'default'; banner(aimMode === 'manual' ? 'MANUAL AIM' : 'AUTO AIM', 1.2); }
-  if (e.code === 'Space' && S.surge >= 100 && !S.paused) { S.surge = 0; S.surgeT = 8; banner('SURGE!', 1.2); }
+  if (e.code === 'Space' && S.surge >= 100 && !S.paused) { S.surge = 0; S.surgeT = 8; banner('SURGE!', 1.2); sfx('surge'); }
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { if (!S.dead) S.paused = true; for (const k in keys) keys[k] = false; });
@@ -979,6 +1130,7 @@ cv.addEventListener('mousemove', e => { const rc = cv.getBoundingClientRect(); m
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomTarget = Math.max(0.6, Math.min(1.6, zoomTarget * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); }, { passive: false });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('mousedown', () => {
+  SFX.init();
   if (S.paused && !S.offer && !S.dead) { S.paused = false; return; }   // click anywhere to resume
   if (!S.offer) { if (!S.dead) { const a = aimAngle(S.p); tryDash(Math.cos(a), Math.sin(a)); } return; }   // click = dash toward the cursor
   S.cardRects.forEach((r, i) => { if (mouse.x > r.x && mouse.x < r.x + r.w && mouse.y > r.y && mouse.y < r.y + r.h) choose(i); }); });
@@ -1077,21 +1229,24 @@ function drawEnemy(e) {
   if (e.type === 'bat') { name = Math.sin(e.ph) > 0 ? 'bat' : 'bat2'; oy = Math.sin(e.ph * 0.5) * 4 - 10; }
   if (e.type === 'ogre' || e.type === 'shroom') oy = -Math.abs(Math.sin(e.ph * 0.6)) * 3;
   if (e.type === 'golem') oy = e.throwAnim > 0 ? -10 : -Math.abs(Math.sin(e.ph * 0.35)) * 5;
+  if (e.type === 'necro' && e.charging) { ctx.globalAlpha = 0.4 + 0.3 * Math.sin(S.t * 25); ctx.fillStyle = '#5ff07a'; ctx.beginPath(); ctx.arc(e.x, e.y, 46, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
+  if (e.type === 'slimeking') { const b = Math.sin(e.ph * 0.6); sx = 1 + b * 0.08; sy = 1 - b * 0.08; }
   if (e.type === 'wizard' && e.charging) { ctx.globalAlpha = 0.45 + 0.3 * Math.sin(S.t * 30); ctx.fillStyle = '#c07cff'; ctx.beginPath(); ctx.arc(e.x + 28, e.y - 22, 24, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
   if (e.boss && e.state === 'vanish') ctx.globalAlpha = Math.max(0.05, e.stT / 0.6);
   if (e.boss && e.state === 'spiral') { ctx.globalAlpha = 0.35; ctx.fillStyle = '#9b4cff'; ctx.beginPath(); ctx.arc(e.x, e.y, 90 + Math.sin(S.t * 20) * 8, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
   if (e.boss) { oy = e.state === 'walk' ? -Math.abs(Math.sin(S.t * 3)) * 6 : 0; if (e.state === 'chargeTel' || e.state === 'slamTel') { sx = sy = 1 + Math.sin(S.t * 30) * 0.03; } }
   if (e.swell >= 0) { const s = 1 + (0.75 - e.swell) * 0.7; sx *= s; sy *= s; if (Math.floor(S.t * 20) % 2) name += '_w'; }
   else if (e.flash > 0) name += '_w';
-  const elite = t.elite || e.type === 'golem';
+  const elite = t.elite, info = ELITES[e.type];
   if (elite) {   // pulsing aura so elites stand out in the swarm
-    const col = e.type === 'wizard' ? '176,119,255' : '240,150,60', k = 0.5 + 0.5 * Math.sin(S.t * 5 + e.id);
+    const col = info.aura, k = 0.5 + 0.5 * Math.sin(S.t * 5 + e.id);
+    if (e.type === 'berserker' && e.bs === 'tel') { ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.dir); ctx.fillStyle = `rgba(224,72,72,${0.2 + 0.2 * Math.sin(S.t * 25)})`; ctx.fillRect(0, -e.r, 540, e.r * 2); ctx.strokeStyle = '#e04848'; ctx.lineWidth = 2; ctx.strokeRect(0, -e.r, 540, e.r * 2); ctx.restore(); }
     ctx.fillStyle = `rgba(${col},${0.22 + 0.18 * k})`; ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.7, e.r * 1.6, e.r * 0.7, 0, 0, 6.283); ctx.fill();
     ctx.strokeStyle = `rgba(${col},0.9)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.7, e.r * 1.6, e.r * 0.7, 0, 0, 6.283); ctx.stroke();
   } else { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.8, e.r * 0.9, e.r * 0.35, 0, 0, 6.283); ctx.fill(); }
   spr(name, e.x, e.y + oy, { sx, sy, flip: S.p.x < e.x });
   ctx.globalAlpha = 1;
-  if (elite) { const top = e.y - SPR[t.spr].height / 2 + oy - 14, w = e.type === 'golem' ? 100 : 70; txt(e.type === 'wizard' ? 'DARK WIZARD' : 'STONE GOLEM', e.x, top - 10, 13, e.type === 'wizard' ? '#d6b0ff' : '#ffc070', 'center'); px(e.x - w / 2 - 2, top - 4, w + 4, 9, '#1b1b24'); px(e.x - w / 2, top - 2, w * Math.max(0, e.hp / e.max), 5, e.type === 'wizard' ? '#b077ff' : '#e0a040'); }
+  if (elite) { const top = e.y - SPR[t.spr].height / 2 + oy - 14, w = t.big ? 100 : 72; txt(info.name + '  Lv ' + e.lvl, e.x, top - 10, 13, info.tag, 'center'); px(e.x - w / 2 - 2, top - 4, w + 4, 9, '#1b1b24'); px(e.x - w / 2, top - 2, w * Math.max(0, e.hp / e.max), 5, info.bar); }
   if (e.boss) { if (e.stun > 0) for (let i = 0; i < 3; i++) { const a = S.t * 5 + i * 2.1; px(e.x + Math.cos(a) * 40 - 4, e.y - e.r - 40 + Math.sin(a) * 8, 8, 8, '#ffd84a'); } }
   else if (e.hp < e.max && e.type !== 'bat' && !elite) { const w = e.r * 2.2; px(e.x - w / 2, e.y + e.r + 6, w, 4, '#3a1010'); px(e.x - w / 2, e.y + e.r + 6, w * Math.max(0, e.hp / e.max), 4, '#e04848'); }
   if (e.swell >= 0) { ctx.strokeStyle = 'rgba(224,72,72,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, 90, 0, 6.283); ctx.stroke(); }
@@ -1134,8 +1289,16 @@ function render() {
     for (let i = 4; i >= 0; i--) { ctx.fillStyle = ['#0a2a24', '#1fa883', '#55f5c0', '#b8ffe8', '#ffffff'][4 - i]; ctx.beginPath(); ctx.ellipse(CX, CY, r * (i + 1) / 5, r * 0.75 * (i + 1) / 5, S.t * (i % 2 ? 2 : -2), 0, 6.283); ctx.fill(); }
     if (S.portalT > 1) txt('ENTER', CX, CY - r - 18, 16, '#b8ffe8', 'center');
   }
+  const p = S.p, au = S.weapons.find(w => w.id === 'aura');
+  if (au && au.auraR) {   // soft golden circle; the rim flares on each damage pulse
+    const r = au.auraR, k = au.pulse > 0 ? au.pulse / 0.25 : 0, g = ctx.createRadialGradient(p.x, p.y, r * 0.2, p.x, p.y, r);
+    g.addColorStop(0, 'rgba(255,216,74,0.02)'); g.addColorStop(1, `rgba(255,216,74,${0.16 + 0.18 * k})`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = `rgba(255,232,140,${0.45 + 0.5 * k})`; ctx.lineWidth = 3 + 3 * k; ctx.beginPath(); ctx.arc(p.x, p.y, r * (1 + 0.04 * k), 0, 6.283); ctx.stroke();
+    for (let i = 0; i < 6; i++) { const a = S.t * 0.8 + i * 1.047; px(p.x + Math.cos(a) * r - 2, p.y + Math.sin(a) * r - 2, 4, 4, '#fff3a0'); }
+  }
   // y-sorted: props, monsters, player
-  const p = S.p, list = [];
+  const list = [];
   for (const pr of props) if (pr.x > v.x - 100 && pr.x < v.x + v.w + 100 && pr.y > v.y - 120 && pr.y < v.y + v.h + 100) list.push({ y: pr.y + 10, f: () => drawProp(pr) });
   for (const e of S.enemies) list.push({ y: e.y, f: () => drawEnemy(e) });
   list.push({ y: p.y, f: () => {
@@ -1172,7 +1335,6 @@ function render() {
   for (const pr of S.proj) {
     const a = Math.atan2(pr.vy, pr.vx);
     if (pr.boomer) { spr('axe', pr.x, pr.y, { rot: pr.spin, sx: 1.3, sy: 1.3 }); continue; }
-    if (pr.flask) { spr('flask', pr.x, pr.y, { rot: pr.t * 12 }); continue; }
     if (pr.w === 'rocket') { spr('rocket', pr.x, pr.y, { rot: a, sx: 1.3, sy: 1.3 }); if (Math.random() < 0.7) S.fx.push({ x: pr.x - Math.cos(a) * 18, y: pr.y - Math.sin(a) * 18, vx: 0, vy: 0, t: 0, max: 0.4, col: '#b8b8c0' }); continue; }
     if (pr.w === 'uzi') { ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(a); ctx.fillStyle = '#ffd84a'; ctx.fillRect(-6, -2, 12, 4); ctx.fillStyle = '#fff6c0'; ctx.fillRect(0, -1, 6, 2); ctx.restore(); continue; }
     if (pr.w === 'laser') { ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(a); ctx.globalAlpha = 0.35; ctx.fillStyle = '#ff4d6d'; ctx.fillRect(-16, -5, 32, 10); ctx.globalAlpha = 1; ctx.fillStyle = '#ff4d6d'; ctx.fillRect(-14, -2, 28, 4); ctx.fillStyle = '#ffe0e6'; ctx.fillRect(-10, -1, 20, 2); ctx.restore(); }
@@ -1228,10 +1390,11 @@ function hud(st) {
   if (S.phase === 'endless') txt('Survived ' + fmt(S.endT) + '   ·   ' + S.enemies.length + ' on the field', VW / 2, 64, 16, '#ffffff', 'center');
   else if (S.bossRef) { const b = S.bossRef, w = 520; px(VW / 2 - w / 2 - 3, 52, w + 6, 18, '#1b1b24'); px(VW / 2 - w / 2, 55, w, 12, '#3a1a2a'); px(VW / 2 - w / 2, 55, w * Math.max(0, b.hp / b.max), 12, b.enraged ? '#ff4d6d' : '#b077ff'); txt('THE DREAD COLOSSUS  ·  PHASE ' + (b.phase || 1), VW / 2, 66, 12, '#ffffff', 'center'); }
   else if (S.endlessNext) txt('The Endless Swarm begins in ' + Math.ceil(S.timer), VW / 2, 64, 16, '#e04848', 'center');
-  else txt(S.phase === 'breather' ? 'Next wave in ' + Math.ceil(S.timer) : S.phase === 'travel' ? '' : S.phase === 'portal' ? 'Wave cleared: walk into the portal' : (S.toSpawn + S.enemies.length) + ' monsters left', VW / 2, 64, 16, S.phase === 'portal' ? '#55f5c0' : '#ffffff', 'center');
+  else txt(S.phase === 'breather' ? 'Next wave in ' + Math.ceil(S.timer) : S.phase === 'travel' ? '' : S.phase === 'portal' ? 'Wave cleared! Farm the swarm for XP, or walk into the portal' : (S.toSpawn + S.enemies.length) + ' monsters left', VW / 2, 64, 16, S.phase === 'portal' ? '#55f5c0' : '#ffffff', 'center');
   txt('Score ' + S.score, VW - 16, 30, 18, '#ffffff', 'right');
   txt(fps + ' FPS', VW - 16, 50, 12, '#dddddd', 'right');
   txt('Zoom ' + zoomTarget.toFixed(1) + 'x  (scroll)', VW - 16, 68, 12, '#dddddd', 'right');
+  txt('Sound ' + (SFX.muted ? 'OFF' : 'ON') + '  (M)', VW - 16, 86, 12, SFX.muted ? '#e07070' : '#dddddd', 'right');
   txt('SURGE', 18, VH - 20, 14, '#ffffff');
   bar(82, VH - 32, 170, 14, S.surgeT > 0 ? S.surgeT / 8 : S.surge / 100, S.surge >= 100 && Math.floor(S.t * 4) % 2 ? '#fff3a0' : '#ffb443');
   if (S.surge >= 100) txt('SPACE', 262, VH - 20, 14, '#ffde43');
@@ -1249,7 +1412,7 @@ function hud(st) {
   abs.forEach((a, i) => { const bx = 18 + i * 34, by = 170; px(bx, by, 30, 30, '#1b1b24'); px(bx + 2, by + 2, 26, 26, '#3a3a46'); drawIcon(AB[a].icon, bx + 15, by + 14, 0.45); txt('' + S.ab[a], bx + 24, by + 28, 11, '#ffffff', 'center'); });
   if (botOn) { const a = 0.75 + 0.25 * Math.sin(S.t * 4); ctx.globalAlpha = a; txt('AUTOPILOT  ·  press T to take control', VW / 2, 104, 15, '#55f5c0', 'center'); ctx.globalAlpha = 1; }
   if (S.banner.t > 0) { ctx.globalAlpha = Math.min(1, S.banner.t); txt(S.banner.text, VW / 2, 200, 48, '#ffffff', 'center'); ctx.globalAlpha = 1; }
-  if (S.t < 10 && !S.offer) txt('Chests: walk into them  ·  WASD move  ·  CLICK dash (toward cursor)  ·  scroll zoom  ·  E aim  ·  SPACE Surge  ·  T autopilot', VW / 2, VH - 92, 15, '#ffffff', 'center');
+  if (S.t < 10 && !S.offer) txt('Chests: walk into them  ·  WASD move  ·  CLICK dash (toward cursor)  ·  scroll zoom  ·  E aim  ·  SPACE Surge  ·  T autopilot  ·  M sound', VW / 2, VH - 92, 15, '#ffffff', 'center');
   if (S.offer) cardScreen();
   else if (S.paused) overlay('Paused', 'Click anywhere to resume');
   if (S.dead && botOn) overlay('The bot died', 'Wave ' + S.wave + '  ·  ' + S.kills + ' kills  ·  restarting...');
