@@ -23,6 +23,7 @@ Open `spike/castle.html` in a modern desktop browser (Chrome, Edge or Firefox). 
 | **R** | Reroll the cards (2 per run) |
 | **Esc** | Pause. Click anywhere to resume |
 | **Enter** | Play again after dying |
+| **T** | Toggle **autopilot**: a bot plays the game while you watch (press T again to take over) |
 
 ## How a run works
 
