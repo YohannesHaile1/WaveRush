@@ -257,16 +257,16 @@ buildMap(0);
 
 // ---------- weapons / upgrades / abilities ----------
 const W_DEF = {
-  laser: { name: 'Laser Gun', col: '#ff4d6d', desc: 'Rapid laser bolts at the nearest monster', kind: 'proj', cd: .24, dmg: 5, area: 0, speed: 780 },
-  fireball: { name: 'Fireball', col: '#f18f3a', desc: 'Exploding fireballs', kind: 'proj', cd: .6, dmg: 9, area: 36, speed: 560 },
-  spear: { name: 'Holy Spear', col: '#f2c94c', desc: 'Piercing spear throws', kind: 'lance', cd: 1.0, dmg: 18, speed: 950 },
+  laser: { name: 'Laser Gun', col: '#ff4d6d', desc: 'Rapid laser bolts at the nearest monster', kind: 'proj', cd: .24, dmg: 5, area: 0, speed: 1150 },
+  fireball: { name: 'Fireball', col: '#f18f3a', desc: 'Exploding fireballs', kind: 'proj', cd: .6, dmg: 9, area: 36, speed: 820 },
+  spear: { name: 'Holy Spear', col: '#f2c94c', desc: 'Piercing spear throws', kind: 'lance', cd: 1.0, dmg: 18, speed: 1350 },
   blades: { name: 'Orbiting Blades', col: '#aab7c4', desc: 'Swords spin around you', kind: 'orbit', dmg: 7, or: 72, spin: 3.4 },
   light: { name: 'Lightning Staff', col: '#e6c229', desc: 'Lightning arcs between monsters', kind: 'light', cd: .8, dmg: 9 },
   shields: { name: 'Spinning Shields', col: '#3f6fd8', desc: 'Shields circle you and knock monsters back', kind: 'shield', dmg: 4, or: 56, spin: 2.2, push: 34 },
-  axe: { name: 'Boomerang Axe', col: '#c9d1d9', desc: 'Spinning axe flies out and back, cutting through all', kind: 'boomer', cd: 1.3, dmg: 12, speed: 640, range: 480 },
-  rocket: { name: 'Rocket Launcher', col: '#e04848', desc: 'Slow rockets with a huge explosion', kind: 'proj', cd: 1.5, dmg: 30, area: 80, speed: 460 },
+  axe: { name: 'Boomerang Axe', col: '#c9d1d9', desc: 'Spinning axe flies out and back, cutting through all', kind: 'boomer', cd: 1.3, dmg: 12, speed: 920, range: 480 },
+  rocket: { name: 'Rocket Launcher', col: '#e04848', desc: 'Slow rockets with a huge explosion', kind: 'proj', cd: 1.5, dmg: 30, area: 80, speed: 680 },
   aura: { name: 'Holy Aura', col: '#ffd84a', desc: 'A glowing circle around you hurts everything inside', kind: 'aura', dmg: 4, area: 115, tick: 0.4 },
-  uzi: { name: 'Uzi SMG', col: '#f2c94c', desc: 'Spray of fast bullets, low damage each', kind: 'proj', cd: .085, dmg: 2.4, area: 0, speed: 820, spread: 0.13 },
+  uzi: { name: 'Uzi SMG', col: '#f2c94c', desc: 'Spray of fast bullets, low damage each', kind: 'proj', cd: .085, dmg: 2.4, area: 0, speed: 1200 },
 };
 // each weapon level-up = small rolled boosts: damage + size, plus ONE bonus (projectile, attack speed or crit)
 const STAT = {
@@ -307,7 +307,7 @@ const ET = {
   ogre: { hp: 60, sp: 97, r: 19, dmg: 14, xp: 5, sg: 3, sc: 50, spr: 'ogre', col: '#9bb045' },
 };
 
-let zoom = 1, zoomTarget = 1, aimMode = 'auto', mouse = { x: 640, y: 360 }, S, uid = 0, fps = 0, fpsAcc = 0, fpsN = 0;
+let zoom = 0.7, zoomTarget = 0.7, aimMode = 'auto', mouse = { x: 640, y: 360 }, S, uid = 0, fps = 0, fpsAcc = 0, fpsN = 0;
 const keys = {};
 function newWeapon(id) { return { id, lv: 1, cd: 0.2, dmg: 0, size: 0, atk: 0, crit: 0, proj: 0, ang: 0, acc: 0 }; }
 function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -327,12 +327,12 @@ function newRun() {
 newRun();
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const need = l => Math.round(6 + 5 * (l - 1) + 0.5 * (l - 1) ** 2);
+const need = l => Math.round(5 + 3.7 * (l - 1) + 0.37 * (l - 1) ** 2);
 const lv = id => S.ab[id] || 0;
 // visible world size depends on zoom (scroll wheel)
 function view() { const w = VW / zoom, h = VH / zoom; return { x: Math.max(0, Math.min(MW - w, S.p.x - w / 2)), y: Math.max(0, Math.min(MH - h, S.p.y - h / 2)), w, h }; }
 function stat() {
-  let atk = (1 + 0.10 * lv('atk')) * (1 + 0.03 * (S.level - 1)), dmg = 1 + 0.10 * lv('power'), spd = 300 * (1 + 0.06 * lv('swift'));
+  let atk = (1 + 0.10 * lv('atk')) * (1 + 0.03 * (S.level - 1)), dmg = 1.2 + 0.10 * lv('power'), spd = 300 * (1 + 0.06 * lv('swift'));
   if (S.surgeT > 0) { atk *= 1.67; dmg *= 1.25; spd *= 1.3; }
   return { atk, dmg, spd, proj: lv('proj'), crit: 0.04 * lv('prec'), area: 1, maxHp: 100 };
 }
@@ -505,7 +505,7 @@ const AREA_LEN = FINAL_WAVE < 50 ? 1 : 10;   // waves per map (test: a new map e
 function startBoss() {
   S.phase = 'boss'; S.spawnT = 4; S.endlessNext = false;
   spawnAtGate(0, 'boss', 1, 0); const b = S.enemies[S.enemies.length - 1];
-  if (FINAL_WAVE < 50) { b.hp = b.max = 2400 * FINAL_WAVE; }   // test boss sized for an early build
+  if (FINAL_WAVE < 50) { b.hp = b.max = 2400 * FINAL_WAVE * (S.hpScale || 1); }   // test boss sized for an early build
   Object.assign(b, { boss: true, state: 'walk', stT: 2.5, enraged: false, stun: 0, dir: 0, dist: 0, phase: 1, last: '' });
   S.bossRef = b; sfx('roar'); banner('BOSS: THE DREAD COLOSSUS', 3); S.shake = Math.max(S.shake, 12);
 }
@@ -548,6 +548,33 @@ const ELITES = {
   necro: { name: 'NECROMANCER', aura: '95,240,122', tag: '#a8f0b8', bar: '#3ac060', from: 3, enter: 'A NECROMANCER RISES', snd: 'magic' },
 };
 function pickElite(w) { const pool = Object.keys(ELITES).filter(k => ELITES[k].from <= w); return pool[Math.floor(Math.random() * pool.length)]; }
+// "your DPS": damage output of the current build (weapons x attack speed x crits x projectiles), ignoring Surge
+function buildDps() {
+  const atk = (1 + 0.10 * lv('atk')) * (1 + 0.03 * (S.level - 1)), dmgM = 1.2 + 0.10 * lv('power');
+  let total = 0;
+  for (const w of S.weapons) {
+    const def = W_DEF[w.id], rate = (1 + w.atk / 100) * atk, dmg = def.dmg * (1 + w.dmg / 100) * dmgM;
+    const critMul = 1 + Math.min(1, w.crit / 100 + 0.04 * lv('prec')), n = lv('proj') + w.proj;
+    let hps;   // damaging hits per second
+    if (def.kind === 'proj') hps = rate / def.cd * (1 + n) * (def.area ? 1.6 : 1);   // splash weapons hit groups
+    else if (def.kind === 'lance') hps = rate / def.cd * (1 + n) * 1.5;            // pierces
+    else if (def.kind === 'boomer') hps = rate / def.cd * (1 + n) * 2;             // hits going out and back
+    else if (def.kind === 'light') hps = rate / def.cd * (3 + n);                  // first target + arcs
+    else if (def.kind === 'orbit') hps = (2 + n) * Math.min(rate, 3) * 1.25;
+    else if (def.kind === 'shield') hps = (2 + n) * Math.min(rate, 3) * 1.0;
+    else if (def.kind === 'aura') hps = rate / def.tick * 3;                       // assume ~3 monsters inside
+    else hps = 0;
+    total += dmg * critMul * hps;
+  }
+  return total;
+}
+// after each wave: compare your DPS with what an average build has after the same number of picks
+// (measured: ~114 x e^(0.08 x picks)). Stronger than average -> tougher monsters, weaker -> a bit easier.
+function rescaleForDps() {
+  const dps = buildDps(), expected = 114 * Math.exp(0.08 * Math.min(S.picks || 0, 60));
+  const target = Math.pow(Math.max(0.01, dps / expected), 0.6);   // 2x stronger than average -> ~1.5x monster health
+  S.lastDps = dps; S.hpScale = Math.max(0.75, Math.min(2.5, 0.5 * (S.hpScale || 1) + 0.5 * target));
+}
 function startWave() {
   S.wave++; const w = S.wave;
   S.toSpawn = Math.round(210 + 21 * (w - 1) + 0.2 * (w - 1) ** 2);
@@ -559,7 +586,7 @@ function startWave() {
   const nElites = w === 1 ? 1 : Math.min(12, 1 + Math.floor(w * 1.1));   // more mini-bosses as the waves climb
   for (let i = 0; i < nElites; i++) S.elites.push({ t: 2 + Math.random() * Math.max(3, windowLen - 2), type: pickElite(w) });
   S.waveT = 0; S.swarm = { t: 2.5 + Math.random(), gate: -1, warned: false, size: 100 + 15 * (w - 1), every: Math.max(5, 9 - 0.1 * w) };
-  S.phase = 'wave'; S.spawnT = 0.3; banner('WAVE ' + w); sfx('wavestart');
+  S.phase = 'wave'; S.spawnT = 0.3; banner('WAVE ' + w); sfx('wavestart'); S.dpsNoteT = 6;
   for (let i = 0; i < 3; i++) ambushPack(12 + 2 * w);   // open every wave with monsters already on you
   if (w > 1) placeChest(300, 800);
 }
@@ -578,7 +605,9 @@ function spawnAtGate(gi, type, n, spread = 50) {
   for (let i = 0; i < n; i++) spawnEnemy(type, g.x + (horiz ? (Math.random() - .5) * spread * 2 : (Math.random() * 30)), g.y + (horiz ? Math.random() * 30 * (gi === 0 ? 1 : -1) : (Math.random() - .5) * spread * 2));
 }
 function spawnEnemy(type, x, y) {
-  const t = ET[type], w = S.wave, hp = t.hp * (1 + 0.05 * (w - 1) + 0.0006 * (w - 1) ** 2) * (t.elite ? 1 + 0.18 * (w - 1) : 1);   // mini-bosses: +18% health per wave
+  const t = ET[type], w = S.wave; let hp = t.hp * (1 + 0.05 * (w - 1) + 0.0006 * (w - 1) ** 2) * (t.elite ? 1 + 0.18 * (w - 1) : 1);   // mini-bosses: +18% health per wave
+  hp *= S.hpScale || 1;   // tuned to your DPS after each wave
+  if (S.phase === 'portal') hp *= 1 + S.portalT / 40;
   S.enemies.push({ type, x, y, r: t.r, hp, max: hp, sp: t.sp * Math.min(1 + 0.006 * (w - 1), 1.3), dmgMul: t.elite ? 1 + 0.1 * (w - 1) : 1, lvl: w, bladeCd: 0, swell: -1, flash: 0, id: ++uid, dead: false, ph: Math.random() * 6.283 });
 }
 
@@ -612,10 +641,17 @@ function update(dt) {
 
   if (S.phase === 'portal') {   // a portal opens in the middle of the map; walk in to go on
     S.portalT += dt;
-    // after-wave swarm: monsters keep coming (and slowly thicken) until you step into the portal, so you can farm XP
-    S.spawnT -= dt; S.pSwarmT = (S.pSwarmT ?? 12) - dt;
-    if (S.spawnT <= 0 && S.enemies.length < 260) { S.spawnT = Math.max(0.18, 0.7 - S.portalT * 0.012); const type = pickType(); spawnAtGate(pickGate(), type, type === 'ogre' || type === 'shroom' ? 1 : 3 + Math.floor(Math.random() * 4)); }
-    if (S.pSwarmT <= 0) { S.pSwarmT = 15; const gi = pickGate(), n = Math.min(60 + 6 * S.wave + Math.floor(S.portalT), 300 - S.enemies.length); for (let i = 0; i < n; i++) spawnAtGate(gi, Math.random() < 0.5 ? 'bat' : 'slime', 1, 90); banner('SWARM!', 1.2); sfx('swarm'); }
+    // after-wave swarm: a mini Endless Swarm. It ramps up hard; by ~75 s it overwhelms you, by ~90 s you won't survive outside
+    const pt = S.portalT, ramp = Math.min(1, pt / 75);
+    S.spawnT -= dt; S.pSwarmT = (S.pSwarmT ?? 8) - dt; S.pEliteT = (S.pEliteT ?? 20) - dt;
+    if (S.spawnT <= 0 && S.enemies.length < 450) { S.spawnT = Math.max(0.04, 0.55 * Math.pow(0.965, pt)); const type = pickType(); spawnAtGate(pickGate(), type, type === 'ogre' || type === 'shroom' ? 1 : 3 + Math.floor(Math.random() * (4 + ramp * 6))); }
+    if (S.pSwarmT <= 0) { S.pSwarmT = Math.max(5, 10 - pt / 15); const gi = pickGate(), n = Math.min(Math.floor(80 + 5 * S.wave + pt * 4), 450 - S.enemies.length); for (let i = 0; i < n; i++) spawnAtGate(gi, Math.random() < 0.5 ? 'bat' : 'slime', 1, 90); banner('SWARM!', 1.2); sfx('swarm'); }
+    if (S.pEliteT <= 0) { S.pEliteT = Math.max(8, 20 - pt / 6); spawnAtGate(pickGate(), pickElite(S.wave), 1, 10); }
+    if (pt >= 75) {   // past the limit: the swarm overwhelms anyone who stays
+      if (!S.pWarned) { S.pWarned = true; banner('THE SWARM IS OVERWHELMING! ENTER THE PORTAL', 2.5); sfx('alarm'); }
+      S.p.hp -= stat().maxHp * Math.pow((pt - 75) / 15, 2) * 2.5 * dt;
+      if (S.p.hp <= 0) { S.p.hp = 0; S.dead = true; sfx('gameover'); }
+    }
     if (S.portalT > 1 && dist(p, { x: CX, y: CY }) < 60) {
       const areaEnd = S.wave % AREA_LEN === 0 || S.wave === FINAL_WAVE;
       sfx('portal');
@@ -669,7 +705,7 @@ function update(dt) {
       banner('SWARM!', 1.2); S.shake = Math.max(S.shake, 6); sfx('swarm');
     }
     if (S.toSpawn === 0 && !sw.warned && S.elites.length === 0 && S.enemies.length === 0) {   // cleared only when everything is dead
-      S.score += 100 * S.wave; S.phase = 'portal'; S.portalT = 0; S.spawnT = 2.5; S.pSwarmT = 12; sfx('clear');
+      rescaleForDps(); S.score += 100 * S.wave; S.phase = 'portal'; S.portalT = 0; S.spawnT = 1.5; S.pSwarmT = 8; S.pEliteT = 20; S.pWarned = false; sfx('clear');
       banner(S.wave === FINAL_WAVE ? 'THE FINAL PORTAL OPENS' : 'WAVE CLEARED: ENTER THE PORTAL', 2.2);
       for (const o of S.orbs) o.home = true;
     }
@@ -770,7 +806,7 @@ function update(dt) {
     }
     if (e.type !== 'bat') pushOut(e);
     else { e.x = Math.max(WALL_S + e.r, Math.min(MW - WALL_S - e.r, e.x)); e.y = Math.max(WALL_T + e.r, Math.min(MH - WALL_S - e.r, e.y)); }
-    if (dist(e, p) < e.r + p.r) hurtPlayer(ET[e.type].dmg * e.dmgMul * (S.phase === 'endless' ? 1 + S.endT / 12 : 1));
+    if (dist(e, p) < e.r + p.r) hurtPlayer(ET[e.type].dmg * e.dmgMul * (S.phase === 'endless' ? 1 + S.endT / 12 : S.phase === 'portal' ? 1 + S.portalT / 30 : 1));
   }
   S.enemies = S.enemies.filter(e => !e.dead);
 
@@ -881,6 +917,19 @@ function bossAI(b, dt) {
     default: b.state = 'walk'; b.stT = 1;
   }
 }
+// precise aiming: each shot takes its own target (nearest first) and leads it; spare shots double up on the closest
+function aimShots(p, n, range, speed) {
+  const targets = S.enemies.filter(e => !e.dead && dist(e, p) < range).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, n);
+  if (!targets.length) return null;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const t = targets[i % targets.length], d = dist(t, p), tt = d / speed;           // flight time
+    const ux = (p.x - t.x) / (d || 1), uy = (p.y - t.y) / (d || 1), mv = t.freeze > 0 || t.bs === 'tel' ? 0 : t.sp;   // monsters walk toward you
+    const lx = t.x + ux * mv * tt, ly = t.y + uy * mv * tt;
+    out.push(Math.atan2(ly - p.y, lx - p.x) + (i >= targets.length ? (i % 2 ? 1 : -1) * 0.03 : 0));
+  }
+  return out;
+}
 function aimAngle(p) { const v = view(); return Math.atan2(mouse.y / zoom + v.y - p.y, mouse.x / zoom + v.x - p.x); }
 function castWeapons(dt, st) {
   const p = S.p;
@@ -925,22 +974,17 @@ function castWeapons(dt, st) {
     w.cd -= dt;
     if (w.cd > 0) continue;
     if (def.kind === 'boomer') {
-      const n = 1 + nproj, t0 = S.enemies.filter(e => !e.dead && dist(e, p) < 700).sort((a, b) => dist(a, p) - dist(b, p))[0];
-      if (!t0 && aimMode !== 'manual') { w.cd = 0; continue; }
-      const base = aimMode === 'manual' ? aimAngle(p) : Math.atan2(t0.y - p.y, t0.x - p.x);
+      const n = 1 + nproj, angs = aimMode === 'manual' ? Array.from({ length: n }, (_, i) => aimAngle(p) + (i - (n - 1) / 2) * 0.08) : aimShots(p, n, 700, def.speed);
+      if (!angs) { w.cd = 0; continue; }
       sfx('axe');
-      for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * 0.5; S.proj.push({ x: p.x, y: p.y, vx: Math.cos(a) * def.speed, vy: Math.sin(a) * def.speed, d: dmg, r: 0, boomer: true, out: true, travelled: 0, range: def.range * area, life: 5, crit, hit: new Set(), w: w.id, spin: 0 }); }
+      for (let i = 0; i < n; i++) { const a = angs[i]; S.proj.push({ x: p.x, y: p.y, vx: Math.cos(a) * def.speed, vy: Math.sin(a) * def.speed, d: dmg, r: 0, boomer: true, out: true, travelled: 0, range: def.range * area, life: 5, crit, hit: new Set(), w: w.id, spin: 0 }); }
       w.cd = def.cd / rate; continue;
     }
     if (def.kind === 'proj' || def.kind === 'lance') {
       const n = 1 + nproj, pierce = def.kind === 'lance', angles = [];
-      if (aimMode === 'manual') { const base = aimAngle(p); for (let i = 0; i < n; i++) angles.push(base + (i - (n - 1) / 2) * 0.14); }
-      else {
-        const targets = S.enemies.filter(e => !e.dead && dist(e, p) < (pierce ? 950 : 800)).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, n);
-        if (!targets.length) { w.cd = 0; continue; }
-        for (let i = 0; i < n; i++) { const t = targets[i] || targets[0]; let a = Math.atan2(t.y - p.y, t.x - p.x); if (!targets[i]) a += (i % 2 ? 1 : -1) * 0.21 * i; angles.push(a); }
-      }
-      for (let a of angles) { if (def.spread) a += (Math.random() - 0.5) * 2 * def.spread; S.proj.push({ x: p.x, y: p.y, vx: Math.cos(a) * def.speed, vy: Math.sin(a) * def.speed, d: dmg, r: def.area ? def.area * area : 0, life: pierce ? 1.1 : 1.1, crit, pierce, hit: pierce ? new Set() : null, w: w.id }); }
+      if (aimMode === 'manual') { const base = aimAngle(p); for (let i = 0; i < n; i++) angles.push(base + (i - (n - 1) / 2) * 0.05); }   // tight burst
+      else { const a = aimShots(p, n, pierce ? 950 : 800, def.speed); if (!a) { w.cd = 0; continue; } angles.push(...a); }
+      for (let a of angles) { if (def.spread) a += (Math.random() - 0.5) * 2 * def.spread; S.proj.push({ x: p.x, y: p.y, vx: Math.cos(a) * def.speed, vy: Math.sin(a) * def.speed, d: dmg, r: def.area ? def.area * area : 0, life: (pierce ? 1000 : 880) / def.speed, crit, pierce, hit: pierce ? new Set() : null, w: w.id }); }
       p.aim = angles[0]; sfx(w.id === 'laser' ? 'laser' : w.id === 'uzi' ? 'uzi' : w.id === 'rocket' ? 'rocket' : w.id === 'spear' ? 'spear' : 'fireball');
     } else if (def.kind === 'light') {
       const pool = S.enemies.filter(e => !e.dead && dist(e, p) < 560);
@@ -976,6 +1020,7 @@ function draw3() {
 }
 function choose(i) {
   const c = S.offer && S.offer.cards[i]; if (!c) return;
+  S.picks = (S.picks || 0) + 1;   // build progress, used to judge how strong your DPS is for this point in a run
   sfx('pick');
   const wasStart = S.offer.src === 'start';
   if (c.k === 'weapon') { S.weapons.push(newWeapon(c.id)); if (S.weapons.length === 3) { S.locked = true; banner('LOADOUT LOCKED', 2); } }
@@ -1353,6 +1398,7 @@ function render() {
   ctx.globalAlpha = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (TH.tint) { ctx.fillStyle = TH.tint; ctx.fillRect(0, 0, VW, VH); }
+  if (S.phase === 'portal' && S.portalT > 55) { const k = Math.min(1, (S.portalT - 55) / 30), g = ctx.createRadialGradient(VW / 2, VH / 2, 120 + 300 * (1 - k), VW / 2, VH / 2, 760); g.addColorStop(0, 'rgba(10,0,20,0)'); g.addColorStop(1, `rgba(10,0,20,${0.35 + 0.5 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); }
   if (S.phase === 'endless' && S.endT > 30) { const k = Math.min(1, (S.endT - 30) / 30), g = ctx.createRadialGradient(VW / 2, VH / 2, 120 + 300 * (1 - k), VW / 2, VH / 2, 760); g.addColorStop(0, 'rgba(10,0,20,0)'); g.addColorStop(1, `rgba(10,0,20,${0.4 + 0.55 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); }
   for (const c of S.chests) {
     const cx = (c.x - v.x) * zoom, cy = (c.y - v.y) * zoom;
@@ -1394,11 +1440,13 @@ function hud(st) {
   if (S.phase === 'endless') txt('Survived ' + fmt(S.endT) + '   ·   ' + S.enemies.length + ' on the field', VW / 2, 64, 16, '#ffffff', 'center');
   else if (S.bossRef) { const b = S.bossRef, w = 520; px(VW / 2 - w / 2 - 3, 52, w + 6, 18, '#1b1b24'); px(VW / 2 - w / 2, 55, w, 12, '#3a1a2a'); px(VW / 2 - w / 2, 55, w * Math.max(0, b.hp / b.max), 12, b.enraged ? '#ff4d6d' : '#b077ff'); txt('THE DREAD COLOSSUS  ·  PHASE ' + (b.phase || 1), VW / 2, 66, 12, '#ffffff', 'center'); }
   else if (S.endlessNext) txt('The Endless Swarm begins in ' + Math.ceil(S.timer), VW / 2, 64, 16, '#e04848', 'center');
-  else txt(S.phase === 'breather' ? 'Next wave in ' + Math.ceil(S.timer) : S.phase === 'travel' ? '' : S.phase === 'portal' ? 'Wave cleared! Farm the swarm for XP, or walk into the portal' : (S.toSpawn + S.enemies.length) + ' monsters left', VW / 2, 64, 16, S.phase === 'portal' ? '#55f5c0' : '#ffffff', 'center');
+  else txt(S.phase === 'breather' ? 'Next wave in ' + Math.ceil(S.timer) : S.phase === 'travel' ? '' : S.phase === 'portal' ? (S.portalT < 75 ? 'Wave cleared! Farm XP or enter the portal  ·  swarm ' + Math.floor(S.portalT) + 's / 90s' : 'ENTER THE PORTAL NOW!') : (S.toSpawn + S.enemies.length) + ' monsters left', VW / 2, 64, 16, S.phase === 'portal' ? '#55f5c0' : '#ffffff', 'center');
   txt('Score ' + S.score, VW - 16, 30, 18, '#ffffff', 'right');
   txt(fps + ' FPS', VW - 16, 50, 12, '#dddddd', 'right');
   txt('Zoom ' + zoomTarget.toFixed(1) + 'x  (scroll)', VW - 16, 68, 12, '#dddddd', 'right');
   txt('Sound ' + (SFX.muted ? 'OFF' : 'ON') + '  (M)', VW - 16, 86, 12, SFX.muted ? '#e07070' : '#dddddd', 'right');
+  txt('DPS ~' + Math.round(buildDps()) + '   ·   enemy health x' + (S.hpScale || 1).toFixed(2), VW - 16, 104, 12, '#ffde43', 'right');
+  if (S.dpsNoteT > 0 && S.lastDps) { S.dpsNoteT -= 1 / 60; ctx.globalAlpha = Math.min(1, S.dpsNoteT); txt('Your DPS ' + Math.round(S.lastDps) + '  ->  enemy health x' + S.hpScale.toFixed(2), VW / 2, 240, 18, '#ffde43', 'center'); ctx.globalAlpha = 1; }
   txt('SURGE', 18, VH - 20, 14, '#ffffff');
   bar(82, VH - 32, 170, 14, S.surgeT > 0 ? S.surgeT / 8 : S.surge / 100, S.surge >= 100 && Math.floor(S.t * 4) % 2 ? '#fff3a0' : '#ffb443');
   if (S.surge >= 100) txt('SPACE', 262, VH - 20, 14, '#ffde43');
