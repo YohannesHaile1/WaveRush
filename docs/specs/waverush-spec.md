@@ -8,8 +8,6 @@ This document describes **what** the game is and **what the player experiences**
 
 Numbers marked *(tunable)* are starting values that set the intended feel. Playtesting is expected to adjust them. The intent behind each number matters more than the number itself.
 
-Items marked *(Claude's call)* were decided by Claude under the creative control the user granted, and can be overridden.
-
 ---
 
 ## 1. Vision and Intent
@@ -57,7 +55,7 @@ See *Future Scope* (section 18).
 | Persistence | High scores only vs persistent levels and unlocks | **Persistent rank and unlocks + high scores** (user's choice) |
 | Weapons | Guns vs magic spells | **Magic spells** (user's choice, inspired by Megabonk) |
 | Combat model | (A) mouse-aimed spells with a shop, as a reskin of the gun game · (B) hybrid: one aimed spell plus auto-casting extras · (C) **fully automatic casting with in-run level-up drafts** | **C** (user's choice). Movement is the core skill, and build-crafting is the core hook. Mouse aiming, ammo, reloading and the between-wave shop are removed. |
-| Setting | Keep the zombies and gas station vs a setting that fits magic | **A cursed, ruined village with undead** (user's choice; specifics are Claude's call) |
+| Setting | Keep the zombies and gas station vs a setting that fits magic | **A cursed, ruined village with undead** (user's choice) |
 
 ## 4. Platform and Access
 
@@ -66,14 +64,14 @@ See *Future Scope* (section 18).
 - The game renders at a fixed 16:9 widescreen layout (720p-equivalent) and scales to fit the browser window. The pixel art stays crisp, the aspect ratio is preserved and nothing gets cropped.
 - **High refresh rates:** the game runs at the display's native refresh rate, uncapped by any 60 FPS limit. The project owner plays on a **144 Hz monitor with an RTX 4070-class desktop**, and the game should hold a steady 144 FPS there at full visual quality, including late waves at the maximum enemy count with every spell active.
 - **Frame-rate independence:** game speed, movement, spell timing and difficulty are identical at 60, 144 or any other frame rate. A higher refresh rate only makes the game look smoother.
-- **Minimum target:** a steady 60 FPS on lower-end machines (see reference hardware below), so the game still plays well when shared with others. *(Claude's call)*
+- **Minimum target:** a steady 60 FPS on lower-end machines (see reference hardware below), so the game still plays well when shared with others.
 - **Reference hardware:**
   - **Primary (owner's machine):** a desktop with an RTX 4070-class GPU and a 144 Hz display, running a current Chrome. Target: a steady 144 FPS at High graphics.
-  - **Minimum:** a mid-range laptop about 5 years old with integrated graphics, running a current Chrome. Target: a steady 60 FPS, with automatic effect reduction allowed. *(Claude's call)*
-- **Visual quality can scale to protect frame rate.** Smoothness beats spectacle. If frame rate drops, the game automatically reduces costly effects (lighting detail, fog, particle density, corpse remains) to hold 60 FPS. Settings also offer a **Graphics: High / Low** choice. Gameplay, readability and telegraphs are never reduced. *(Claude's call)*
+  - **Minimum:** a mid-range laptop about 5 years old with integrated graphics, running a current Chrome. Target: a steady 60 FPS, with automatic effect reduction allowed.
+- **Visual quality can scale to protect frame rate.** Smoothness beats spectacle. If frame rate drops, the game automatically reduces costly effects (lighting detail, fog, particle density, corpse remains) to hold 60 FPS. Settings also offer a **Graphics: High / Low** choice. Gameplay, readability and telegraphs are never reduced.
 - The game becomes playable within a few seconds of the page loading. The total download stays small, a few megabytes at most *(tunable)*.
-- The game can be served as plain static files from any basic web host, or opened locally. Deployment specifics are left to design. *(Claude's call)*
-- **Playtesting:** the project owner plays builds as a first-time and a returning player. Difficulty targets (section 10) are verified by observed play, and ideally by at least one person who has never played the game. *(Claude's call)*
+- The game can be served as plain static files from any basic web host, or opened locally. Deployment specifics are left to design.
+- **Playtesting:** the project owner plays builds as a first-time and a returning player. Difficulty targets (section 10) are verified by observed play, and ideally by at least one person who has never played the game.
 
 ## 5. Core Game Loop
 
@@ -98,7 +96,7 @@ Main Menu ──► [Wave N] ──► Wave Cleared ──► Breather ──►
 7. **Repeat** until the player dies.
 8. **Game over:** a run summary, Rank XP awarded, any rank-ups and new unlocks, and the high-score result. Starting a new run takes one click.
 
-## 6. The Map: The Hollow Crossroads *(Claude's call)*
+## 6. The Map: The Hollow Crossroads
 
 A ruined village at a crossroads, at night under a sickly green-tinged moon. Something beneath the old chapel keeps raising the dead. The map is compact: about two to three screens across. The view follows the player and stops at the map edges. It is open enough to circle a horde, with enough obstacles to make routing matter.
 
@@ -128,7 +126,7 @@ Pickups are collected by moving near them. Uncollected pickups (other than XP or
 
 ## 7. The Player Character
 
-- **One caster** in v1: the Wanderer, a hooded mage. *(Claude's call)*
+- **One caster** in v1: the Wanderer, a hooded mage.
 - **Health:** 100 by default *(tunable)*. Health does **not** regenerate on its own. It comes back from healing herbs, the Vitality passive and the fallback level-up card. Players should feel each hit.
 - **Damage feedback:** a brief red flash at the screen edges, a sound and a small knockback. A short period of invulnerability after each hit (about 0.5 seconds, *tunable*) stops a crowd from killing the player instantly.
 - **Low health:** below 25% health, the vignette pulses red and a heartbeat sound plays.
@@ -165,7 +163,7 @@ Each spell has **5 levels**: the first card adds the spell, and four more cards 
 | **Flame Trail** | The player leaves a burning trail that damages enemies standing in it | Rewards circling and kiting | +damage → trail lasts longer → wider trail → +damage, burn lingers on enemies |
 | **Frost Nova** | Every so often, a freezing ring bursts out from the player, damaging and briefly **freezing** nearby enemies | An escape button when surrounded | +radius → +damage → longer freeze → faster cooldown, frozen enemies take extra damage |
 
-**Elemental interplay (v1):** enemies that are slowed or frozen take extra damage from fire *(tunable)*. Combining frost and fire is the first discovery players make about building their spell set. *(Claude's call)*
+**Elemental interplay (v1):** enemies that are slowed or frozen take extra damage from fire *(tunable)*. Combining frost and fire is the first discovery players make about building their spell set.
 
 ### Passives (v1 pool)
 Each passive has **5 levels**.
@@ -218,7 +216,7 @@ Undead chase the player, move around obstacles and deal damage on contact. Each 
 ### Fairness rules
 - Enemies never spawn on screen or right next to the player.
 - Every high-damage attack (a Rotbloat's swell-and-burst, boss charge, boss slam) has a readable telegraph in both sound and visuals.
-- **The player's own magic never hurts the player.** Mana crystals set off by spells and Rotbloats killed by spells damage only enemies. The only Rotbloat burst that can hurt the player is the telegraphed swell when a living Rotbloat reaches them. Spells cast automatically, so the player can't prevent those blasts, and being hurt by them would be unfair. *(Claude's call)*
+- **The player's own magic never hurts the player.** Mana crystals set off by spells and Rotbloats killed by spells damage only enemies. The only Rotbloat burst that can hurt the player is the telegraphed swell when a living Rotbloat reaches them. Spells cast automatically, so the player can't prevent those blasts, and being hurt by them would be unfair.
 - Arrows at the screen edges briefly mark the active spawn areas when a wave begins.
 
 ## 10. Waves and Difficulty
@@ -321,7 +319,7 @@ Rank and Rank XP, unlocks, the high-score table, lifetime stats (total kills, be
 
 - The save carries over between game updates. Future releases must keep existing progress intact.
 - Settings include a **Reset Progress** option behind a confirmation step.
-- Settings include **Export Progress** and **Import Progress**: the player can copy their save out as a text code and paste it back in. Without accounts, browsers (Safari in particular) may clear stored site data, so this gives players a way to back up and move their progress. *(Claude's call)*
+- Settings include **Export Progress** and **Import Progress**: the player can copy their save out as a text code and paste it back in. Without accounts, browsers (Safari in particular) may clear stored site data, so this gives players a way to back up and move their progress.
 - No accounts, cloud saves or online leaderboards in v1.
 
 ## 14. Visual Direction
