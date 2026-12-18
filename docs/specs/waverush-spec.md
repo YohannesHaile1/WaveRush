@@ -64,8 +64,12 @@ See *Future Scope* (section 18).
 - Plays directly in current desktop versions of Chrome, Edge, Firefox and Safari. No installation, account or server connection required.
 - Controls are keyboard only (mouse used for menus). Touch and gamepad are out of scope for v1.
 - The game renders at a fixed 16:9 widescreen layout (720p-equivalent) and scales to fit the browser window. The pixel art stays crisp, the aspect ratio is preserved and nothing gets cropped.
-- Target smoothness is a steady 60 frames per second, including late waves at the maximum enemy count with every spell active.
-- **Reference hardware:** a mid-range laptop about 5 years old with integrated graphics, running a current Chrome. *(Claude's call)*
+- **High refresh rates:** the game runs at the display's native refresh rate, uncapped by any 60 FPS limit. The project owner plays on a **144 Hz monitor with an RTX 4070-class desktop**, and the game should hold a steady 144 FPS there at full visual quality, including late waves at the maximum enemy count with every spell active.
+- **Frame-rate independence:** game speed, movement, spell timing and difficulty are identical at 60, 144 or any other frame rate. A higher refresh rate only makes the game look smoother.
+- **Minimum target:** a steady 60 FPS on lower-end machines (see reference hardware below), so the game still plays well when shared with others. *(Claude's call)*
+- **Reference hardware:**
+  - **Primary (owner's machine):** a desktop with an RTX 4070-class GPU and a 144 Hz display, running a current Chrome. Target: a steady 144 FPS at High graphics.
+  - **Minimum:** a mid-range laptop about 5 years old with integrated graphics, running a current Chrome. Target: a steady 60 FPS, with automatic effect reduction allowed. *(Claude's call)*
 - **Visual quality can scale to protect frame rate.** Smoothness beats spectacle. If frame rate drops, the game automatically reduces costly effects (lighting detail, fog, particle density, corpse remains) to hold 60 FPS. Settings also offer a **Graphics: High / Low** choice. Gameplay, readability and telegraphs are never reduced. *(Claude's call)*
 - The game becomes playable within a few seconds of the page loading. The total download stays small, a few megabytes at most *(tunable)*.
 - The game can be served as plain static files from any basic web host, or opened locally. Deployment specifics are left to design. *(Claude's call)*
@@ -355,7 +359,7 @@ The v1 release is complete when:
 8. Mana crystals, urns and all four pickups work as described.
 9. Rank, Rank XP, unlocks, high scores, lifetime stats and settings survive closing and reopening the browser, and can be exported and re-imported as a text code.
 10. The main menu, level-up, pause, game-over, high-score, progression and settings screens all work.
-11. The game holds a steady 60 FPS at the maximum enemy count, with a full late-game build, on the reference hardware. Automatic effect reduction is allowed to achieve this, but gameplay and readability must be unaffected.
+11. At the maximum enemy count with a full late-game build, the game holds a steady 144 FPS at High graphics on the primary reference machine (144 Hz, RTX 4070-class), and a steady 60 FPS on the minimum reference laptop. Automatic effect reduction is allowed on the minimum machine only, and gameplay and readability must be unaffected. Gameplay behaves identically at both frame rates.
 12. Playtesting meets the difficulty targets in section 10.
 
 ## 18. Future Scope (Explicitly Out of v1)
