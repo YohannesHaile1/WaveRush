@@ -24,23 +24,27 @@ Open `spike/castle.html` in a modern desktop browser (Chrome, Edge or Firefox). 
 | **Esc** | Pause. Click anywhere to resume |
 | **Enter** | Play again after dying |
 | **T** | Toggle **autopilot**: a bot plays the game while you watch (press T again to take over) |
+| **M** | Sound on / off |
 
 ## How a run works
 
 1. **Choose a starting weapon** from 3 random options, then open the 3 chests around you.
 2. **Survive the wave.** Monsters pour in through the four gates, with **huge swarms** every few seconds (each one announced 2 s ahead, with its gate flashing red). Waves start short and get longer.
 3. **Clear every monster.** The last few rush toward you and red arrows point to any off-screen.
-4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map.
+4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map. Until you step in, an **after-wave swarm** keeps coming and ramps up hard, so you can farm extra XP. After 1 minute it gets drastically harder, by about 75 s it overwhelms you, and nobody survives past about 90 s. Swarms only send mini-bosses that close in (Berserkers and Slime Kings), never ranged ones.
 5. After the final wave, the portal takes you to **The Void** for the **boss fight**.
 6. Beat the boss and the **Endless Swarm** begins. It escalates nonstop and always ends your run within about a minute. Your score is how long you last.
 
 XP gems fly to you as soon as monsters drop them.
 
+**Enemy health adapts to you.** After each wave, your build's DPS (shown top-right) is compared with an average build at the same number of picks. If you're stronger, the next wave's monsters, mini-bosses and boss get tougher (up to 2.5×). If you're weaker, they get a little easier (down to 0.75×).
+
 ### Building your knight
 
 - **Weapons:** you can hold **3**. Once you have 3, your loadout is locked and you only roll upgrades for those weapons.
 - **Weapon upgrades** add a small rolled boost: **+3–8% Damage and Size**, plus one bonus (**+1 Projectile**, **+3–8% Attack Speed** or **+3–8% Crit Chance**). Weapons go up to level 20.
-- **Abilities** stack up to level 10 and boost your whole build.
+- **Abilities** stack up to level 10 and boost your whole build. Weapon upgrade cards come up more often than ability cards.
+- **Movement speed** grows by itself as you level (+1.5% per level, up to +45%).
 - Picks come from **chests** (3 at the start, one per wave, sometimes dropped by ogres and golems) and **level-ups**.
 
 | Weapons (10) | |
@@ -52,9 +56,9 @@ XP gems fly to you as soon as monsters drop them.
 | Holy Spear | Piercing spear throws |
 | Boomerang Axe | Flies out and back, cutting through everything |
 | Rocket Launcher | Slow rockets with a big explosion |
-| Toxic Flask | Leaves a poison puddle that keeps hurting |
+| Holy Aura | A glowing circle around you that pulses damage into everything inside (about every 0.4 s) |
 | Orbiting Blades | Swords that spin around you |
-| Spinning Shields | Shields that circle you and knock monsters back |
+| Spinning Shields | Shields that circle well out from you and knock monsters back |
 
 | Abilities | Effect per level |
 |---|---|
@@ -62,8 +66,6 @@ XP gems fly to you as soon as monsters drop them.
 | Projectiles | +1 projectile / blade / shield / arc (all weapons) |
 | Damage | +10% damage (all weapons) |
 | Crit Chance | +4% crit chance (all weapons) |
-| Movement Speed | +6% movement speed |
-| Armor | −6% damage taken |
 | XP Gain | +12% XP |
 | Regeneration | +0.8 health per second |
 
@@ -75,11 +77,23 @@ XP gems fly to you as soon as monsters drop them.
 | Bat | Fast and fragile, flies over obstacles |
 | Boom Shroom | Explodes when it dies, or swells up and bursts next to you |
 | Ogre | Slow and tough. Sometimes drops a chest |
-| **Stone Golem** (elite) | Huge and tanky. **Throws boulders** at where you're heading. Often drops a chest |
-| **Dark Wizard** (elite) | Keeps its distance and **shoots fireballs**. Dash to dodge |
+| Goblin | Small, fast, with a dagger |
+| Spider | Skitters at you in a jittery zig-zag |
+| Imp | Little winged devil that flies over obstacles |
+| Skeleton | Bony runner, also raised by Necromancers |
 | Voidling | The boss's minions |
 
-Elites have a glowing aura, a name tag and their own health bar.
+**Mini-bosses (elites)** show up several times per wave: 1 in wave 1, rising to about 6 by wave 5 (up to 12 in the full game). Each one gains **+18% health and +10% damage per wave**, and its name tag shows its level. They have a glowing aura and their own health bar.
+
+| Mini-boss | Ability |
+|---|---|
+| **Dark Wizard** | Keeps its distance and **shoots fireballs**. Dash to dodge |
+| **Berserker** | Flashes a warning line, then **charges** straight through where you stood |
+| **Stone Golem** | Huge and tanky. **Throws boulders** where you're heading |
+| **Slime King** | Oozes out slimes as it moves and **splits into 4 slimes** when killed |
+| **Necromancer** | Keeps away and **raises skeletons** around itself |
+
+Most mini-bosses have a chance to drop a chest.
 
 ### Arenas
 
@@ -122,7 +136,7 @@ to `50`. The full game changes map every 10 waves and uses the full-strength bos
 | `docs/specs/waverush-spec.md` | Product spec, **out of date**: it describes an earlier direction (dark-fantasy undead, spell cards) |
 | `docs/superpowers/specs/waverush-design-phase-*.md` | Implementation designs for that earlier spec (Phaser 3 + TypeScript + Vite), **also out of date** |
 
-All art and sound is generated in code: pixel sprites are defined as text grids and drawn at runtime, with no image files. The prototype has no sound yet.
+All art and sound is generated in code. Pixel sprites are defined as text grids and drawn at runtime, and every sound effect is synthesized with the Web Audio API, so there are no image or audio files. Sound starts after your first key press or click (a browser rule).
 
 ## What's next
 
