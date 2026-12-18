@@ -1,1 +1,128 @@
 # WaveRush
+
+A fast top-down horde-survival game that runs in the browser. You play a pixel knight fighting swarms of monsters across five castle arenas. Your weapons fire automatically while you move and dash. Between waves you grow your build from chests and level-ups. After the last arena you face a boss in outer space, and beating it unleashes the Endless Swarm.
+
+> **Status: playable prototype.** The current build is a single self-contained HTML file, [`spike/castle.html`](spike/castle.html). There's nothing to install and no build step.
+
+## Play it
+
+Open `spike/castle.html` in a modern desktop browser (Chrome, Edge or Firefox). You can double-click it in your file explorer.
+
+**Jump ahead for testing:** add `?wave=N` to the end of the address, for example `castle.html?wave=4`. You start at that wave with some free level-up picks.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| **W A S D** / arrow keys | Move |
+| **Left click** | Dash toward the cursor (0.25 s cooldown; you can't be hit while dashing) |
+| **Mouse wheel** | Zoom in and out (smooth) |
+| **E** | Toggle auto-aim / manual aim (manual aims the gun weapons at your cursor) |
+| **Space** | Activate **Surge** when its meter is full (faster, stronger for 8 s) |
+| **1 / 2 / 3** or click | Pick a card on the chest / level-up screen |
+| **R** | Reroll the cards (2 per run) |
+| **Esc** | Pause. Click anywhere to resume |
+| **Enter** | Play again after dying |
+
+## How a run works
+
+1. **Choose a starting weapon** from 3 random options, then open the 3 chests around you.
+2. **Survive the wave.** Monsters pour in through the four gates, with **huge swarms** every few seconds (each one announced 2 s ahead, with its gate flashing red). Waves start short and get longer.
+3. **Clear every monster.** The last few rush toward you and red arrows point to any off-screen.
+4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map.
+5. After the final wave, the portal takes you to **The Void** for the **boss fight**.
+6. Beat the boss and the **Endless Swarm** begins. It escalates nonstop and always ends your run within about a minute. Your score is how long you last.
+
+XP gems fly to you as soon as monsters drop them.
+
+### Building your knight
+
+- **Weapons:** you can hold **3**. Once you have 3, your loadout is locked and you only roll upgrades for those weapons.
+- **Weapon upgrades** add a small rolled boost: **+3–8% Damage and Size**, plus one bonus (**+1 Projectile**, **+3–8% Attack Speed** or **+3–8% Crit Chance**). Weapons go up to level 20.
+- **Abilities** stack up to level 10 and boost your whole build.
+- Picks come from **chests** (3 at the start, one per wave, sometimes dropped by ogres and golems) and **level-ups**.
+
+| Weapons (10) | |
+|---|---|
+| Laser Gun | Rapid laser bolts at the nearest monster |
+| Uzi SMG | Very fast spray of small bullets |
+| Fireball | Exploding fireballs (cast from a floating fire staff) |
+| Lightning Staff | Lightning that arcs between monsters |
+| Holy Spear | Piercing spear throws |
+| Boomerang Axe | Flies out and back, cutting through everything |
+| Rocket Launcher | Slow rockets with a big explosion |
+| Toxic Flask | Leaves a poison puddle that keeps hurting |
+| Orbiting Blades | Swords that spin around you |
+| Spinning Shields | Shields that circle you and knock monsters back |
+
+| Abilities | Effect per level |
+|---|---|
+| Attack Speed | +10% attack speed (all weapons) |
+| Projectiles | +1 projectile / blade / shield / arc (all weapons) |
+| Damage | +10% damage (all weapons) |
+| Crit Chance | +4% crit chance (all weapons) |
+| Movement Speed | +6% movement speed |
+| Armor | −6% damage taken |
+| XP Gain | +12% XP |
+| Regeneration | +0.8 health per second |
+
+### Monsters
+
+| Monster | Notes |
+|---|---|
+| Slime | Common, bouncy |
+| Bat | Fast and fragile, flies over obstacles |
+| Boom Shroom | Explodes when it dies, or swells up and bursts next to you |
+| Ogre | Slow and tough. Sometimes drops a chest |
+| **Stone Golem** (elite) | Huge and tanky. **Throws boulders** at where you're heading. Often drops a chest |
+| **Dark Wizard** (elite) | Keeps its distance and **shoots fireballs**. Dash to dodge |
+| Voidling | The boss's minions |
+
+Elites have a glowing aura, a name tag and their own health bar.
+
+### Arenas
+
+Each arena is a walled castle space with four gates, pillars, big towers and wall sections that block your path.
+
+1. The Courtyard
+2. The Crypt
+3. The Throne Hall
+4. The Frozen Battlements
+5. The Burning Keep
+6. **The Void**: the boss arena in outer space, with stars, nebulas and planets
+
+### The boss: The Dread Colossus
+
+A three-phase fight. It cycles through all of its attacks before repeating any:
+
+- **Charge combos:** telegraphed charges that re-aim between dashes. Bait it into a pillar or wall to **stun** it, and stunned it takes extra damage.
+- **Meteor rain:** red circles mark where meteors will land.
+- **Shockwave slam:** an expanding ring. Dash through it or outrun it.
+- **Void spiral** (phase 2+): a rotating spray of orbs.
+- **Teleport strike** (phase 2+): vanishes and reappears beside you.
+- **Phase 3:** enraged, faster and more aggressive. Voidling minions pour in throughout.
+
+## Test mode vs full game
+
+The prototype currently runs in **test mode**: **5 waves**, a **new map every wave**, then the boss (with its health scaled down to match). To play the full-length game, open `spike/castle.html` and change:
+
+```js
+const FINAL_WAVE = 5;   // TESTING: boss after wave 5 (full game: 50)
+```
+
+to `50`. The full game changes map every 10 waves and uses the full-strength boss.
+
+## Project layout
+
+| Path | What it is |
+|---|---|
+| `spike/castle.html` | **The current game prototype** |
+| `spike/knight.html`, `chests.html`, `prototype.html`, `puzzle.html` | Earlier throwaway prototypes (kept for reference) |
+| `docs/specs/waverush-spec.md` | Product spec, **out of date**: it describes an earlier direction (dark-fantasy undead, spell cards) |
+| `docs/superpowers/specs/waverush-design-phase-*.md` | Implementation designs for that earlier spec (Phaser 3 + TypeScript + Vite), **also out of date** |
+
+All art and sound is generated in code: pixel sprites are defined as text grids and drawn at runtime, with no image files. The prototype has no sound yet.
+
+## What's next
+
+The prototype now defines the game. The next step is to rewrite the spec and the phase designs to match it, then build the real version from those (Phaser 3 + TypeScript + Vite, with tests), following the project's spec → design → plan → build workflow.
