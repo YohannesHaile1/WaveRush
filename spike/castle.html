@@ -468,6 +468,7 @@ function update(dt) {
   const st = stat(), p = S.p;
   let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   let my = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
+  if (botOn) [mx, my] = botSteer(dt);   // autopilot overrides the keyboard
   const ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
   const k = Math.min(1, dt / 0.06);
   if (p.dashCd > 0) p.dashCd -= dt;
@@ -881,6 +882,73 @@ function drawIcon(icon, x, y, s) {
   }
 }
 
+
+// ---------- autopilot (press T): a bot plays the game so you can watch ----------
+let botOn = false;
+const botMem = { lx: 0, ly: 0, stuckT: 0, sideT: 0, side: 1, flipT: 8, cardT: 0, deadT: 0 };
+function botSteer(dt) {
+  const p = S.p; let fx = 0, fy = 0;
+  // keep away from monsters (elites and the boss count for more)
+  for (const e of S.enemies) {
+    const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1, range = e.boss ? 420 : e.type === 'golem' ? 260 : 200;
+    if (d < range) { const w = (e.boss ? 4 : ET[e.type].elite || e.type === 'golem' ? 2 : 1) * (1 - d / range); fx += dx / d * w; fy += dy / d * w; }
+  }
+  // dodge hostile attacks
+  for (const q of S.eproj) {
+    if (q.kind === 'fire') {   // step sideways out of a fireball's path
+      const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy);
+      if (d < 220) { const vl = Math.hypot(q.vx, q.vy) || 1, nx = -q.vy / vl, ny = q.vx / vl, side = dx * nx + dy * ny >= 0 ? 1 : -1, k = 2.2 * (1 - d / 220); fx += nx * side * k; fy += ny * side * k; }
+    } else if (q.kind === 'boulder' && q.t >= 0) {   // leave the landing circle
+      const dx = p.x - q.tx, dy = p.y - q.ty, d = Math.hypot(dx, dy) || 1;
+      if (d < q.r + 60) { fx += dx / d * 4; fy += dy / d * 4; if (d < q.r && q.t > q.dur - 0.35) tryDash(dx / d, dy / d); }
+    } else if (q.kind === 'wave') {   // dash through an incoming shockwave
+      const d = Math.hypot(p.x - q.x, p.y - q.y) || 1;
+      if (!q.hit && d > q.r && d - q.r < 75) tryDash((q.x - p.x) / d, (q.y - p.y) / d);
+    }
+  }
+  // boss telegraphs: get out of the charge lane, back away from slams
+  const b = S.bossRef;
+  if (b && !b.dead) {
+    if (b.state === 'chargeTel' || b.state === 'charge') {
+      const cx = Math.cos(b.dir), cy = Math.sin(b.dir), rx = p.x - b.x, ry = p.y - b.y, along = rx * cx + ry * cy, perp = -rx * cy + ry * cx;
+      if (along > -60 && Math.abs(perp) < b.r + 80) { const sd = perp >= 0 ? 1 : -1; fx += -cy * sd * 6; fy += cx * sd * 6; if (b.state === 'charge' && Math.abs(perp) < b.r + 30 && along > 0 && along < 280) tryDash(-cy * sd, cx * sd); }
+    }
+    if (b.state === 'slamTel') { const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1; if (d < 240) { fx += dx / d * 6; fy += dy / d * 6; if (d < 195 && b.stT < 0.3) tryDash(dx / d, dy / d); } }
+  }
+  // goals: portal > chests > last stragglers > kite around the arena
+  let gx = null, gy = null, gw = 1.2;
+  if (S.phase === 'portal') { gx = CX; gy = CY; gw = 3.5; }
+  else if (S.chests.length) { const c = S.chests.reduce((a, c2) => dist(c2, p) < dist(a, p) ? c2 : a); if (dist(c, p) < 1100) { gx = c.x; gy = c.y; gw = 2; } }
+  if (gx === null && S.phase === 'wave' && S.toSpawn === 0 && S.enemies.length && S.enemies.length <= 10) { const e = S.enemies.reduce((a, e2) => dist(e2, p) < dist(a, p) ? e2 : a); gx = e.x; gy = e.y; gw = 1.5; }
+  if (gx === null) { const a = Math.atan2(p.y - CY, p.x - CX) + 0.9 * botMem.side; gx = CX + Math.cos(a) * 470; gy = CY + Math.sin(a) * 340; }
+  { const dx = gx - p.x, dy = gy - p.y, d = Math.hypot(dx, dy) || 1, k = gw * Math.min(1, d / 80); fx += dx / d * k; fy += dy / d * k; }
+  // stay off obstacles and the arena walls
+  for (const r of rects) { const cx = Math.max(r.x, Math.min(p.x, r.x + r.w)), cy = Math.max(r.y, Math.min(p.y, r.y + r.h)), dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1; if (d < 70) { fx += dx / d * 1.6 * (1 - d / 70); fy += dy / d * 1.6 * (1 - d / 70); } }
+  const m = 100;
+  if (p.x < WALL_S + m) fx += 2 * (1 - (p.x - WALL_S) / m); if (p.x > MW - WALL_S - m) fx -= 2 * (1 - (MW - WALL_S - p.x) / m);
+  if (p.y < WALL_T + m) fy += 2 * (1 - (p.y - WALL_T) / m); if (p.y > MH - WALL_S - m) fy -= 2 * (1 - (MH - WALL_S - p.y) / m);
+  // emergency dash when crowded
+  let close = 0; for (const e of S.enemies) if (dist(e, p) < e.r + p.r + 20) close++;
+  if (close >= 2) { const l = Math.hypot(fx, fy) || 1; tryDash(fx / l, fy / l); }
+  // get unstuck by sidestepping; switch orbit direction now and then
+  const moved = Math.hypot(p.x - botMem.lx, p.y - botMem.ly); botMem.lx = p.x; botMem.ly = p.y;
+  botMem.stuckT = moved < 0.6 ? botMem.stuckT + dt : 0;
+  if (botMem.stuckT > 0.35) { botMem.side *= -1; botMem.sideT = 0.6; botMem.stuckT = 0; }
+  if (botMem.sideT > 0) { botMem.sideT -= dt; const l = Math.hypot(fx, fy) || 1, ox = fx; fx += -fy / l * 2.5 * botMem.side; fy += ox / l * 2.5 * botMem.side; }
+  botMem.flipT -= dt; if (botMem.flipT <= 0) { botMem.flipT = 6 + Math.random() * 6; botMem.side *= -1; }
+  if (S.surge >= 100 && S.surgeT <= 0) { S.surge = 0; S.surgeT = 8; banner('SURGE!', 1.2); }
+  return [fx, fy];
+}
+function botPickCard() {   // new weapons first, then the weakest weapon, then strong abilities
+  const AB_PREF = { proj: 58, atk: 55, power: 55, armor: 46, regen: 44, prec: 40, swift: 36, xpgain: 30 };
+  let best = 0, top = -1e9;
+  S.offer.cards.forEach((c, i) => {
+    const v = c.k === 'weapon' ? 100 : c.k === 'up' ? 62 - 2 * S.weapons.find(w => w.id === c.wid).lv : c.k === 'ab' ? (AB_PREF[c.id] || 30) - 3 * lv(c.id) : S.p.hp < 50 ? 70 : 10;
+    if (v > top) { top = v; best = i; }
+  });
+  return best;
+}
+
 // ---------- input ----------
 function tryDash(hx, hy) {   // null on an axis = follow the held keys on that axis
   const p = S.p; if (p.dashCd > 0 || p.dashT > 0) return;
@@ -894,6 +962,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
 
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (e.code === 'KeyT' && !e.repeat) { botOn = !botOn; if (botOn) { aimMode = 'auto'; cv.style.cursor = 'default'; } banner(botOn ? 'AUTOPILOT ON' : 'YOU HAVE CONTROL', 1.5); }
   if (S.dead) { if (e.code === 'Enter') newRun(); return; }
   if (S.offer) {
     if (e.code === 'Digit1') choose(0); if (e.code === 'Digit2') choose(1); if (e.code === 'Digit3') choose(2);
@@ -1178,11 +1247,13 @@ function hud(st) {
   // abilities: small icon row under the weapon boxes
   const abs = Object.keys(S.ab).filter(a => AB[a]);
   abs.forEach((a, i) => { const bx = 18 + i * 34, by = 170; px(bx, by, 30, 30, '#1b1b24'); px(bx + 2, by + 2, 26, 26, '#3a3a46'); drawIcon(AB[a].icon, bx + 15, by + 14, 0.45); txt('' + S.ab[a], bx + 24, by + 28, 11, '#ffffff', 'center'); });
+  if (botOn) { const a = 0.75 + 0.25 * Math.sin(S.t * 4); ctx.globalAlpha = a; txt('AUTOPILOT  ·  press T to take control', VW / 2, 104, 15, '#55f5c0', 'center'); ctx.globalAlpha = 1; }
   if (S.banner.t > 0) { ctx.globalAlpha = Math.min(1, S.banner.t); txt(S.banner.text, VW / 2, 200, 48, '#ffffff', 'center'); ctx.globalAlpha = 1; }
-  if (S.t < 10 && !S.offer) txt('Chests: walk into them  ·  WASD move  ·  CLICK dash (toward cursor)  ·  scroll zoom  ·  E aim  ·  SPACE Surge', VW / 2, VH - 92, 15, '#ffffff', 'center');
+  if (S.t < 10 && !S.offer) txt('Chests: walk into them  ·  WASD move  ·  CLICK dash (toward cursor)  ·  scroll zoom  ·  E aim  ·  SPACE Surge  ·  T autopilot', VW / 2, VH - 92, 15, '#ffffff', 'center');
   if (S.offer) cardScreen();
   else if (S.paused) overlay('Paused', 'Click anywhere to resume');
-  if (S.dead && S.endT !== undefined) overlay('You died', 'Endless Swarm survived ' + fmt(S.endT) + '  ·  ' + S.kills + ' kills  ·  score ' + S.score + '   —   ENTER to play again');
+  if (S.dead && botOn) overlay('The bot died', 'Wave ' + S.wave + '  ·  ' + S.kills + ' kills  ·  restarting...');
+  else if (S.dead && S.endT !== undefined) overlay('You died', 'Endless Swarm survived ' + fmt(S.endT) + '  ·  ' + S.kills + ' kills  ·  score ' + S.score + '   —   ENTER to play again');
   else if (S.dead) overlay('You died', 'Wave ' + S.wave + '  ·  ' + S.kills + ' kills  ·  score ' + S.score + '  ·  level ' + S.level + '   —   ENTER to play again');
 }
 function overlay(t, sub) { ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, VW, VH); txt(t, VW / 2, VH / 2 - 10, 60, t === 'You died' ? '#e04848' : '#ffffff', 'center'); txt(sub, VW / 2, VH / 2 + 34, 18, '#ffffff', 'center'); }
@@ -1224,6 +1295,8 @@ function frame(now) {
   zoom += (zoomTarget - zoom) * (1 - Math.exp(-dt * 10));   // glide toward the wheel target
   fpsAcc += dt; fpsN++; if (fpsAcc >= 0.5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
   try {
+    if (botOn && S.offer && !S.paused) { botMem.cardT += dt; if (botMem.cardT > 0.7) { botMem.cardT = 0; choose(botPickCard()); } }
+    if (botOn && S.dead) { botMem.deadT += dt; if (botMem.deadT > 3) { botMem.deadT = 0; newRun(); } }
     if (!S.paused && !S.offer && !S.dead) update(dt);
     render();
   } catch (err) { console.error('WaveRush frame error (game keeps running):', err); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; }
