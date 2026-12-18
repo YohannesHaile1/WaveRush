@@ -31,11 +31,13 @@ Open `spike/castle.html` in a modern desktop browser (Chrome, Edge or Firefox). 
 1. **Choose a starting weapon** from 3 random options, then open the 3 chests around you.
 2. **Survive the wave.** Monsters pour in through the four gates, with **huge swarms** every few seconds (each one announced 2 s ahead, with its gate flashing red). Waves start short and get longer.
 3. **Clear every monster.** The last few rush toward you and red arrows point to any off-screen.
-4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map. Until you step in, an **after-wave swarm** keeps coming (slowly thickening), so you can stay and farm extra XP first.
+4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map. Until you step in, an **after-wave swarm** keeps coming and ramps up hard, so you can farm extra XP, but by about 75 s it overwhelms you and nobody survives past about 90 s.
 5. After the final wave, the portal takes you to **The Void** for the **boss fight**.
 6. Beat the boss and the **Endless Swarm** begins. It escalates nonstop and always ends your run within about a minute. Your score is how long you last.
 
 XP gems fly to you as soon as monsters drop them.
+
+**Enemy health adapts to you.** After each wave, your build's DPS (shown top-right) is compared with an average build at the same number of picks. If you're stronger, the next wave's monsters, mini-bosses and boss get tougher (up to 2.5×). If you're weaker, they get a little easier (down to 0.75×).
 
 ### Building your knight
 
