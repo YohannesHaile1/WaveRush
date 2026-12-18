@@ -366,15 +366,18 @@ function placeChest(minD, maxD) {
 const SFX = (() => {
   let ac = null, out = null, noiseBuf = null, muted = false, busyUntil = [];
   const last = {}, xpChain = { n: 0, t: 0 };
+  // all constant combat sounds share one budget (~8/s) so busy fights stay in the background; key cues always play
+  const MINOR = new Set(['laser', 'uzi', 'fireball', 'boom', 'bigboom', 'rocket', 'spear', 'axe', 'zap', 'clink', 'hit', 'crit', 'pop', 'xp', 'orb', 'aura', 'squish', 'thud']);
+  let minorTokens = 4, minorT = 0;
   // minimum gap between repeats of the same sound (seconds) keeps swarms from turning into noise
-  const GAP = { laser: 0.05, uzi: 0.07, hit: 0.1, crit: 0.14, pop: 0.075, xp: 0.06, clink: 0.08, orb: 0.09, fireball: 0.08, zap: 0.08, thud: 0.06, boom: 0.07, bigboom: 0.12, rocket: 0.1, glass: 0.12, throw: 0.1, aura: 0.3, squish: 0.08 };
+  const GAP = { laser: 0.15, uzi: 0.15, hit: 0.26, crit: 0.3, pop: 0.16, xp: 0.16, clink: 0.18, orb: 0.22, fireball: 0.16, zap: 0.18, thud: 0.1, boom: 0.13, bigboom: 0.22, rocket: 0.18, spear: 0.15, axe: 0.2, squish: 0.14, aura: 0.45, wizcast: 0.25, grunt: 0.3 };
   function init() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
     if (!AC) return;
     ac = new AC();
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 6;
-    out = ac.createGain(); out.gain.value = 0.5; out.connect(comp); comp.connect(ac.destination);
+    out = ac.createGain(); out.gain.value = 0.3; out.connect(comp); comp.connect(ac.destination);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -397,32 +400,32 @@ const SFX = (() => {
     src.start(t0, Math.random() * 0.5); src.stop(t0 + dur + 0.05);
   }
   const R = {   // recipes: v = volume scale (distance falloff)
-    laser: v => { tone('square', 1500, 280, 0.09, 0.07 * v, 0, 3000); tone('sine', 900, 200, 0.08, 0.05 * v); },
-    uzi: v => { noise(0.04, 0.12 * v, 'highpass', 2500, 1800); tone('square', 220, 120, 0.03, 0.05 * v, 0, 1200); },
-    fireball: v => { noise(0.22, 0.12 * v, 'bandpass', 500, 1400, 0, 2); tone('sawtooth', 160, 90, 0.18, 0.04 * v, 0, 600); },
-    boom: v => { noise(0.35, 0.35 * v, 'lowpass', 1800, 80); tone('sine', 110, 40, 0.3, 0.25 * v); },
-    bigboom: v => { noise(0.6, 0.5 * v, 'lowpass', 2200, 60); tone('sine', 90, 30, 0.55, 0.4 * v); },
-    rocket: v => { tone('sine', 140, 60, 0.12, 0.2 * v); noise(0.4, 0.1 * v, 'bandpass', 900, 3000, 0.02, 1.5); },
-    spear: v => { noise(0.2, 0.12 * v, 'bandpass', 2400, 700, 0, 4); tone('triangle', 700, 350, 0.15, 0.04 * v); },
-    axe: v => { for (let i = 0; i < 4; i++) noise(0.05, 0.08 * v, 'bandpass', 1200, 900, i * 0.07, 3); },
+    laser: v => { tone('triangle', 880, 320, 0.08, 0.035 * v, 0, 1800); },
+    uzi: v => { noise(0.035, 0.045 * v, 'bandpass', 1400, 1000, 0, 2); },
+    fireball: v => { noise(0.2, 0.06 * v, 'bandpass', 400, 900, 0, 1.5); },
+    boom: v => { noise(0.3, 0.16 * v, 'lowpass', 900, 70); tone('sine', 90, 40, 0.26, 0.12 * v); },
+    bigboom: v => { noise(0.45, 0.24 * v, 'lowpass', 1100, 60); tone('sine', 80, 32, 0.42, 0.18 * v); },
+    rocket: v => { tone('sine', 120, 60, 0.1, 0.1 * v); noise(0.25, 0.04 * v, 'bandpass', 800, 1800, 0.02, 1.5); },
+    spear: v => { noise(0.16, 0.06 * v, 'bandpass', 1500, 600, 0, 3); },
+    axe: v => { for (let i = 0; i < 3; i++) noise(0.05, 0.04 * v, 'bandpass', 900, 700, i * 0.08, 2); },
     throw: v => noise(0.15, 0.08 * v, 'bandpass', 1500, 600, 0, 2),
-    aura: v => { tone('sine', 300, 360, 0.14, 0.035 * v); tone('triangle', 600, 720, 0.1, 0.015 * v); },
+    aura: v => { tone('sine', 220, 250, 0.16, 0.02 * v); },
     glass: v => { for (const [f, d] of [[2900, 0], [3700, 0.03], [2400, 0.06]]) tone('sine', f, f * 0.95, 0.12, 0.06 * v, d); noise(0.18, 0.1 * v, 'highpass', 4000, 3000); tone('sine', 300, 600, 0.2, 0.05 * v, 0.1); },
-    zap: v => { for (let i = 0; i < 5; i++) noise(0.03, 0.14 * v, 'bandpass', 3000 + Math.random() * 2000, 1500, i * 0.025, 6); tone('sawtooth', 900, 200, 0.12, 0.04 * v, 0, 2500); },
-    clink: v => { tone('triangle', 2200 + Math.random() * 600, 1800, 0.08, 0.05 * v); tone('sine', 3300, 3000, 0.05, 0.03 * v); },
-    hit: v => noise(0.04, 0.07 * v, 'bandpass', 1200, 700, 0, 3),
-    crit: v => { tone('square', 1800, 2600, 0.06, 0.05 * v, 0, 4000); noise(0.05, 0.08 * v, 'highpass', 3000, 2000); },
-    pop: v => { const f = 300 + Math.random() * 250; tone('sine', f * 2, f, 0.07, 0.08 * v); noise(0.05, 0.05 * v, 'lowpass', 1500, 400); },
-    squish: v => { noise(0.3, 0.3 * v, 'lowpass', 900, 120); tone('sine', 180, 50, 0.25, 0.2 * v); },
+    zap: v => { for (let i = 0; i < 3; i++) noise(0.03, 0.06 * v, 'bandpass', 2200 + Math.random() * 800, 1200, i * 0.03, 4); },
+    clink: v => { tone('triangle', 1500 + Math.random() * 300, 1300, 0.06, 0.022 * v); },
+    hit: v => noise(0.035, 0.03 * v, 'lowpass', 900, 500, 0, 1),
+    crit: v => { tone('sine', 1100, 1400, 0.06, 0.035 * v); },
+    pop: v => { const f = 220 + Math.random() * 120; tone('sine', f * 1.6, f, 0.06, 0.04 * v); },
+    squish: v => { noise(0.25, 0.14 * v, 'lowpass', 700, 120); tone('sine', 150, 50, 0.22, 0.1 * v); },
     crumble: v => { for (let i = 0; i < 5; i++) noise(0.12, 0.2 * v, 'lowpass', 700, 150, i * 0.06); tone('sine', 70, 35, 0.5, 0.3 * v); },
     hurt: v => { tone('sawtooth', 260, 90, 0.18, 0.12 * v, 0, 900); noise(0.1, 0.15 * v, 'lowpass', 900, 200); },
     dash: v => noise(0.18, 0.12 * v, 'bandpass', 600, 2600, 0, 1.2),
-    xp: v => { const now = ac.currentTime; xpChain.n = now - xpChain.t < 0.4 ? Math.min(xpChain.n + 1, 18) : 0; xpChain.t = now; const f = 880 * Math.pow(2, xpChain.n / 12); tone('sine', f, f * 1.02, 0.06, 0.04 * v); },
+    xp: v => { const now = ac.currentTime; xpChain.n = now - xpChain.t < 0.5 ? Math.min(xpChain.n + 1, 10) : 0; xpChain.t = now; const f = 520 * Math.pow(2, xpChain.n / 24); tone('sine', f, f * 1.02, 0.05, 0.018 * v); },
     levelup: v => { [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, 0.18, 0.08 * v, i * 0.07)); },
     chest: v => { [784, 988, 1175, 1568].forEach((f, i) => tone('sine', f, f, 0.15, 0.07 * v, i * 0.05)); noise(0.3, 0.04 * v, 'highpass', 5000, 7000); },
     pick: v => { tone('triangle', 660, 990, 0.08, 0.08 * v); },
-    wavestart: v => { tone('sawtooth', 196, 196, 0.6, 0.06 * v, 0, 900); tone('sawtooth', 294, 294, 0.6, 0.05 * v, 0.05, 900); },
-    alarm: v => { for (let i = 0; i < 3; i++) { tone('square', 740, 740, 0.12, 0.05 * v, i * 0.3, 2000); tone('square', 520, 520, 0.12, 0.05 * v, i * 0.3 + 0.15, 2000); } },
+    wavestart: v => { tone('triangle', 196, 196, 0.5, 0.06 * v, 0, 700); tone('triangle', 294, 294, 0.5, 0.045 * v, 0.06, 700); },
+    alarm: v => { for (let i = 0; i < 2; i++) { tone('triangle', 660, 660, 0.12, 0.05 * v, i * 0.3); tone('triangle', 494, 494, 0.12, 0.05 * v, i * 0.3 + 0.15); } },
     swarm: v => { noise(0.9, 0.18 * v, 'lowpass', 400, 120); tone('sawtooth', 70, 55, 0.8, 0.06 * v, 0, 300); },
     clear: v => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone('sine', f, f, 0.25, 0.07 * v, i * 0.08)); },
     portal: v => { tone('sine', 200, 1200, 0.7, 0.1 * v); noise(0.7, 0.06 * v, 'bandpass', 400, 3000, 0, 2); },
@@ -435,7 +438,7 @@ const SFX = (() => {
     charge: v => { tone('sawtooth', 70, 160, 0.6, 0.12 * v, 0, 800); },
     slam: v => { tone('sine', 70, 30, 0.5, 0.45 * v); noise(0.4, 0.3 * v, 'lowpass', 1500, 80); },
     whistle: v => { for (let i = 0; i < 3; i++) tone('sine', 2200 - i * 200, 500, 1.0, 0.03 * v, i * 0.15); },
-    orb: v => { tone('sine', 520, 380, 0.08, 0.035 * v); },
+    orb: v => { tone('sine', 420, 320, 0.07, 0.018 * v); },
     teleport: v => { tone('sine', 1600, 200, 0.4, 0.08 * v); noise(0.3, 0.06 * v, 'bandpass', 3000, 600, 0, 3); },
     surge: v => { tone('sawtooth', 200, 900, 0.5, 0.08 * v, 0, 2500); tone('sine', 400, 1800, 0.5, 0.06 * v); },
     pull: v => { tone('sine', 600, 1400, 0.3, 0.06 * v); },
@@ -446,10 +449,11 @@ const SFX = (() => {
     if (!ac || muted || !R[name]) return;
     const now = ac.currentTime;
     if (last[name] !== undefined && now - last[name] < (GAP[name] || 0.02)) return;
+    if (MINOR.has(name)) { minorTokens = Math.min(4, minorTokens + (now - minorT) * 8); minorT = now; if (minorTokens < 1) return; minorTokens -= 1; }
     let v = 1;
     if (x !== undefined && typeof S !== 'undefined' && S) { const d = Math.hypot(x - S.p.x, y - S.p.y); if (d > 1150) return; v = 1 - d / 1300; }
     busyUntil = busyUntil.filter(t => t > now);
-    if (busyUntil.length >= 26 && v < 0.9) return;   // too many voices: drop quiet, far-away sounds first
+    if (busyUntil.length >= 14 && v < 0.9) return;   // too many voices: drop quiet, far-away sounds first
     last[name] = now; busyUntil.push(now + 0.25);
     try { R[name](v); } catch (err) { /* never let audio break the game */ }
   }
