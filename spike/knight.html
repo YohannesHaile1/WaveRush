@@ -1,0 +1,725 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>WaveRush Knight Spike</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1f4a1c; overflow: hidden; }
+  canvas { display: block; margin: 0 auto; background: #4f9e3a; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+// THROWAWAY PROTOTYPE: knight vs monster swarms, pixel art drawn in code.
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+function fit() {
+  const s = Math.min(innerWidth / 1280, innerHeight / 720);
+  cv.style.width = 1280 * s + 'px'; cv.style.height = 720 * s + 'px';
+  cv.style.marginTop = (innerHeight - 720 * s) / 2 + 'px';
+}
+addEventListener('resize', fit); fit();
+const VW = 1280, VH = 720, MW = 3200, MH = 1920, PX = 3; // 1 art pixel = 3 screen pixels
+
+// ---------- seeded RNG (map layout is the same every run) ----------
+let seed = 1337;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+// ---------- pixel sprites ----------
+const PAL = {
+  k: '#1b1b24', s: '#dfe6ec', S: '#8a96a3', b: '#3f6fd8', B: '#2b4ea3', y: '#f2c94c', Y: '#c49a2a', r: '#e04848', R: '#a12a2a',
+  g: '#6ee05a', G: '#3a9a2e', w: '#ffffff', p: '#a868dc', P: '#6c3a99', o: '#9bb045', O: '#62722a', f: '#f2e6cf', F: '#c9b494',
+  n: '#8b5a2b', N: '#5e3b1a', t: '#3f9a3a', T: '#2a6e28', l: '#63c15a', h: '#b4b4b4', e: '#8a8a8a', E: '#5f5f5f', c: '#c8964a', C: '#8a6430',
+  u: '#5aa8e8', U: '#2f6fb0', m: '#e05a8a', q: '#ffd84a',
+};
+function makeSprite(rows, scale, variant) {
+  const w = Math.max(...rows.map(r => r.length)), h = rows.length, c = document.createElement('canvas');
+  c.width = w * scale; c.height = h * scale; const g = c.getContext('2d');
+  rows.forEach((row, y) => [...row.padEnd(w, '.')].forEach((ch, x) => {
+    if (ch === '.') return;
+    let col = PAL[ch];
+    if (variant === 'white' && ch !== 'k') col = '#ffffff';
+    if (variant === 'ice' && ch !== 'k') col = mix(col, '#bfe8ff', 0.65);
+    g.fillStyle = col; g.fillRect(x * scale, y * scale, scale, scale);
+  }));
+  return c;
+}
+function mix(a, b, t) {
+  const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16));
+  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+const SPR_SRC = {
+  knight: [
+    '....krrk....', '...ksssskk..', '..ksssssSk..', '..kskkkkSk..', '..ksssssSk..', '...kSSSSk...',
+    '.kkbbybbbkk.', 'ksskbyybkssk', 'ksSkbbbbkSsk', '.kkkBBBBkkk.', '...kSSSSk...', '...kSkkSk...', '...kSk.kSk..', '..kkk...kkk.'],
+  knight2: [
+    '....krrk....', '...ksssskk..', '..ksssssSk..', '..kskkkkSk..', '..ksssssSk..', '...kSSSSk...',
+    '.kkbbybbbkk.', 'ksskbyybkssk', 'ksSkbbbbkSsk', '.kkkBBBBkkk.', '...kSSSSk...', '...kSkkSk...', '..kSk..kSk..', '..kkk..kkk..'],
+  slime: ['...kkkk...', '..kggggk..', '.kgwwgggk.', '.kgwggggGk', 'kggkggkggk', 'kggggggggk', 'kGGGGGGGGk', '.kkkkkkkk.'],
+  bat: ['k.........k', 'kk.......kk', 'kpk.kkk.kpk', 'kppkpppkppk', 'kpppwpwpppk', '.kppppppPk.', '..kk.p.kk..', '.....k.....'],
+  bat2: ['...........', '...........', '..k.kkk.k..', '.kpkpppkpk.', 'kpppwpwpppk', 'kpppppppPPk', 'kk.kpppk.kk', 'k...kkk...k'],
+  shroom: ['...kkkk...', '.kkrrrrkk.', 'krrwrrrwrk', 'krrrrrwrrk', 'kRRRRRRRRk', '.kkkkkkkk.', '..kffffk..', '..kfkkfk..', '..kffffk..', '..kFFFFk..', '...kkkk...'],
+  ogre: [
+    '....kkkkkk....', '...koooooOk...', '..koowoowoOk..', '..koooooooOk..', '..kowkkkkwOk..', '...kOOOOOOk...',
+    '.kkooooooooOkk', 'kooooooooooOOk', 'koOkooooooOkOk', 'kOk.koooooOk..', '....kOOkOOk...', '....kOk.kOk...', '...kkk...kkk..'],
+  chest: ['.kkkkkkkkkk.', 'kccccccccccк', 'kcCCCCCCCCck', 'kkkkkyykkkkk', 'kccccyycccck', 'kcccccccccck', 'kCCCCCCCCCCk', '.kkkkkkkkkk.'],
+  tree: [
+    '.....kkkkkk.....', '...kkttlltkkk...', '..kttllttttttk..', '.kttlltttttttTk.', '.ktttttttlttTTk.', 'kttlttttttttttTk',
+    'kttttttlttttttTk', 'kTtttttttttttTTk', '.kTTtttttttTTTk.', '..kkTTTTTTTTkk..', '....kkkNNkkk....', '......knNk......', '......knNk......', '.....kknNkk.....'],
+  bush: ['..kkkkk..', '.kllttlk.', 'klttlttTk', 'kttttttTk', '.kTTTTTk.'],
+  rock: ['..kkkk...', '.khhhek..', 'khhhheeEk', 'kheeeeeEk', '.kEEEEEk.', '..kkkkk..'],
+  stone: ['.kkkk.', 'khhhek', 'khheek', 'kheeEk', 'kheeEk', 'keeeEk', 'kEEEEk', '.kkkk.'],
+  mush: ['.kkk.', 'kmwmk', 'kkkkk', '.kfk.', '.kkk.'],
+  sword: ['.k.', 'ksk', 'ksk', 'ksk', 'ksk', 'ksk', 'kyk', 'yyy', '.n.', '.k.'],
+  knife: ['kk......', 'ksssskk.', 'kSSSSssk', 'kk......'],
+  spear: ['.......kk..', 'knnnnnnksk.', 'kNNNNNNkssk', '.......kk..'],
+};
+const SPR = {};
+for (const k in SPR_SRC) {
+  const rows = SPR_SRC[k].map(r => r.replace(/[^\x00-\x7f]/g, 'k'));
+  SPR[k] = makeSprite(rows, PX); SPR[k + '_w'] = makeSprite(rows, PX, 'white'); SPR[k + '_i'] = makeSprite(rows, PX, 'ice');
+}
+function spr(name, x, y, opts = {}) {
+  const c = SPR[name]; ctx.save(); ctx.translate(Math.round(x), Math.round(y));
+  if (opts.rot) ctx.rotate(opts.rot);
+  ctx.scale((opts.flip ? -1 : 1) * (opts.sx || 1), opts.sy || 1);
+  ctx.drawImage(c, -c.width / 2, -c.height / 2); ctx.restore();
+}
+
+// ---------- the arena: grass meadow, crossroads, pond, stone circle, forest edge ----------
+const POND = { x: 2380, y: 1380, rx: 210, ry: 120 };
+const CIRCLE = { x: 1600, y: 960, r: 260 };
+const props = [];   // decorative + solid scenery
+const rects = [];   // collision boxes
+function onPath(x, y) { return Math.abs(y - pathY(x)) < 70 || Math.abs(x - pathX(y)) < 70; }
+function pathY(x) { return 960 + Math.sin(x / 380) * 90; }
+function pathX(y) { return 1600 + Math.sin(y / 300 + 1) * 80; }
+function inPond(x, y, pad = 0) { return ((x - POND.x) / (POND.rx + pad)) ** 2 + ((y - POND.y) / (POND.ry + pad)) ** 2 < 1; }
+function freeSpot(x, y, clear) {
+  if (onPath(x, y) || inPond(x, y, 60) || Math.hypot(x - CIRCLE.x, y - CIRCLE.y) < CIRCLE.r + 90) return false;
+  return props.every(p => !p.solid || Math.hypot(p.x - x, p.y - y) > clear);
+}
+// forest border
+for (let x = 40; x < MW; x += 70) { props.push({ kind: 'tree', x: x + rnd() * 30, y: 30 + rnd() * 30, solid: false }); props.push({ kind: 'tree', x: x + rnd() * 30, y: MH - 20 - rnd() * 30, solid: false }); }
+for (let y = 80; y < MH - 40; y += 70) { props.push({ kind: 'tree', x: 30 + rnd() * 30, y: y + rnd() * 30, solid: false }); props.push({ kind: 'tree', x: MW - 30 - rnd() * 30, y: y + rnd() * 30, solid: false }); }
+// interior trees and rocks (solid)
+for (let i = 0; i < 400 && props.filter(p => p.solid).length < 46; i++) {
+  const x = 200 + rnd() * (MW - 400), y = 200 + rnd() * (MH - 400), kind = rnd() < 0.72 ? 'tree' : 'rock';
+  if (!freeSpot(x, y, 170)) continue;
+  props.push({ kind, x, y, solid: true });
+  rects.push(kind === 'tree' ? { x: x - 14, y: y + 6, w: 28, h: 18 } : { x: x - 13, y: y - 8, w: 26, h: 16 });
+}
+// stone circle (solid standing stones with gaps)
+for (let i = 0; i < 10; i++) {
+  if (i === 2 || i === 7) continue;
+  const a = i / 10 * 6.283 + 0.3, x = CIRCLE.x + Math.cos(a) * CIRCLE.r, y = CIRCLE.y + Math.sin(a) * CIRCLE.r * 0.75;
+  props.push({ kind: 'stone', x, y, solid: true }); rects.push({ x: x - 9, y: y - 4, w: 18, h: 16 });
+}
+// decorations (walk-through)
+const decor = [];
+for (let i = 0; i < 260; i++) {
+  const x = 80 + rnd() * (MW - 160), y = 80 + rnd() * (MH - 160);
+  if (onPath(x, y) || inPond(x, y, 20)) continue;
+  const r = rnd(); decor.push({ kind: r < 0.45 ? 'flower' : r < 0.75 ? 'tuft' : r < 0.9 ? 'bush' : 'mush', x, y, c: ['#f2e94e', '#e86f9f', '#ffffff', '#8fb8ff'][Math.floor(rnd() * 4)] });
+}
+
+// pre-rendered ground (drawn once into one big canvas, at art-pixel resolution)
+const ground = document.createElement('canvas'); ground.width = MW / PX; ground.height = MH / PX;
+(function paintGround() {
+  const g = ground.getContext('2d'), W = ground.width, H = ground.height;
+  const blobs = []; for (let i = 0; i < 70; i++) blobs.push({ x: rnd() * W, y: rnd() * H, r: 30 + rnd() * 90, t: rnd() < 0.5 ? 1 : -1 });
+  const img = g.createImageData(W, H);
+  const base = [79, 158, 58], light = [96, 178, 70], dark = [64, 138, 50];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let v = 0; for (const b of blobs) { const d = Math.hypot(x - b.x, y - b.y); if (d < b.r) v += b.t * (1 - d / b.r); }
+    const n = rnd();
+    let col = v > 0.35 ? light : v < -0.35 ? dark : base;
+    if (n < 0.06) col = col === light ? base : light; else if (n < 0.11) col = dark;
+    const wx = x * PX, wy = y * PX;
+    if (onPath(wx, wy)) {
+      const edge = Math.min(Math.abs(wy - pathY(wx)), Math.abs(wx - pathX(wy)));
+      col = edge > 58 ? [120, 92, 52] : n < 0.15 ? [168, 128, 76] : n < 0.3 ? [138, 102, 60] : [154, 116, 68];
+    }
+    const pd = ((wx - POND.x) / (POND.rx + 14)) ** 2 + ((wy - POND.y) / (POND.ry + 14)) ** 2;
+    if (pd < 1) col = [196, 176, 120];                 // sandy shore
+    if (inPond(wx, wy)) col = n < 0.08 ? [120, 190, 240] : [74, 150, 220];
+    const cd = Math.hypot(wx - CIRCLE.x, (wy - CIRCLE.y) / 0.75);
+    if (cd < CIRCLE.r - 30 && cd > CIRCLE.r - 60) col = n < 0.5 ? [150, 150, 140] : [128, 128, 120];   // worn stone ring
+    if (cd < 40) col = n < 0.5 ? [160, 160, 150] : [136, 136, 126];                                  // centre slab
+    const i = (y * W + x) * 4; img.data[i] = col[0]; img.data[i + 1] = col[1]; img.data[i + 2] = col[2]; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+})();
+const ambient = []; for (let i = 0; i < 70; i++) ambient.push({ x: Math.random() * MW, y: Math.random() * MH, ph: Math.random() * 6.283, kind: Math.random() < 0.6 ? 'fly' : 'leaf' });
+
+// ---------- weapons ----------
+const W_DEF = {
+  knives: { name: 'Throwing Knives', col: '#c9d1d9', desc: 'Rapid knives at the nearest monster', kind: 'proj', cd: .24, dmg: 5, area: 0, speed: 780 },
+  fireball: { name: 'Fireball', col: '#f18f3a', desc: 'Exploding fireballs', kind: 'proj', cd: .6, dmg: 9, area: 36, speed: 560 },
+  spear: { name: 'Holy Spear', col: '#f2c94c', desc: 'Piercing spear throws', kind: 'lance', cd: 1.0, dmg: 18, speed: 950 },
+  blades: { name: 'Orbiting Blades', col: '#aab7c4', desc: 'Swords spin around you', kind: 'orbit', dmg: 7, or: 72, spin: 3.4 },
+  light: { name: 'Lightning Staff', col: '#e6c229', desc: 'Lightning arcs between monsters', kind: 'light', cd: .8, dmg: 9 },
+  boots: { name: 'Flame Boots', col: '#ff6a3d', desc: 'You leave burning ground behind you', kind: 'trail', dmg: 5, du: 1.6, w: 18 },
+  nova: { name: 'Frost Rune', col: '#7fd6f5', desc: 'Freezing pulse around you', kind: 'nova', cd: 2.4, dmg: 9, area: 120, freeze: 1 },
+};
+const UP = {
+  dmg: { name: 'Damage', desc: '+20% damage', max: 8 },
+  rate: { name: 'Fire Rate', desc: '+15% fire rate', max: 8 },
+  crit: { name: 'Crit Chance', desc: '+6% crit chance (crits deal 2x)', max: 8 },
+};
+const AB = {
+  atk: { name: 'Attack Speed', desc: '+10% attack speed, all weapons', col: '#f18f3a' },
+  proj: { name: 'Projectile Count', desc: '+1 projectile / blade / arc', col: '#3f6fd8' },
+  power: { name: 'Power', desc: '+10% damage, all weapons', col: '#e04848' },
+  prec: { name: 'Precision', desc: '+4% crit chance, all weapons', col: '#e6c229' },
+  area: { name: 'Area', desc: '+12% size of blasts, orbits, runes', col: '#3a9a2e' },
+  swift: { name: 'Swiftness', desc: '+6% move speed', col: '#63c15a' },
+  vital: { name: 'Vitality', desc: '+20 max health (and heal)', col: '#e05a8a' },
+  magnet: { name: 'Magnet', desc: '+30% pickup range', col: '#2fbf8f' },
+};
+// monsters: mostly similar pace, different toughness
+const ET = {
+  slime: { hp: 7, sp: 118, r: 13, dmg: 6, xp: 1, sg: 0.5, sc: 10, spr: 'slime', col: '#6ee05a' },
+  bat: { hp: 4, sp: 155, r: 12, dmg: 5, xp: 1, sg: 0.5, sc: 12, spr: 'bat', col: '#a868dc' },
+  shroom: { hp: 30, sp: 100, r: 15, dmg: 10, xp: 3, sg: 2, sc: 30, spr: 'shroom', col: '#e04848' },
+  ogre: { hp: 60, sp: 84, r: 19, dmg: 14, xp: 5, sg: 3, sc: 50, spr: 'ogre', col: '#9bb045' },
+};
+
+let aimMode = 'auto', mouse = { x: 640, y: 360 }, S, uid = 0, fps = 0, fpsAcc = 0, fpsN = 0;
+const keys = {};
+function newWeapon(id) { return { id, cd: 0.2, dmg: 0, rate: 0, crit: 0, ang: 0, acc: 0 }; }
+function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function newRun() {
+  S = { t: 0, p: { x: CIRCLE.x, y: CIRCLE.y + 40, r: 15, hp: 100, inv: 0, vx: 0, vy: 0, aim: 0, face: 1, step: 0 },
+    enemies: [], proj: [], areas: [], orbs: [], fx: [], bolts: [], texts: [], chests: [],
+    weapons: [], ab: {}, locked: false, level: 1, xp: 0, pending: 0, chestQueue: 0,
+    wave: 0, phase: 'breather', timer: 2.5, toSpawn: 0, spawnT: 0, swarmT: 8, kills: 0, score: 0, surge: 0, surgeT: 0,
+    rerolls: 2, paused: false, dead: false, lastX: CIRCLE.x, lastY: CIRCLE.y, shake: 0, red: 0, banner: { text: '', t: 0 }, cardRects: [] };
+  S.offer = { src: 'start', cards: shuffled(Object.keys(W_DEF)).slice(0, 3).map(id => ({ k: 'weapon', id })) };
+  for (const [dx, dy] of [[-170, 30], [170, 30], [0, 190]]) S.chests.push({ x: S.p.x + dx, y: S.p.y + dy, bob: Math.random() * 6 });
+}
+newRun();
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const need = l => Math.round(6 + 5 * (l - 1) + 0.5 * (l - 1) ** 2);
+const lv = id => S.ab[id] || 0;
+function view() { return { x: Math.max(0, Math.min(MW - VW, S.p.x - VW / 2)), y: Math.max(0, Math.min(MH - VH, S.p.y - VH / 2)) }; }
+function stat() {
+  let atk = (1 + 0.10 * lv('atk')) * (1 + 0.03 * (S.level - 1)), dmg = 1 + 0.10 * lv('power'), spd = 250 * (1 + 0.06 * lv('swift'));
+  if (S.surgeT > 0) { atk *= 1.67; dmg *= 1.25; spd *= 1.3; }
+  return { atk, dmg, spd, proj: lv('proj'), crit: 0.04 * lv('prec'), area: 1 + 0.12 * lv('area'), maxHp: 100 + 20 * lv('vital'), pick: 80 * (1 + 0.3 * lv('magnet')) };
+}
+function blocked(x, y, pad) {
+  if (inPond(x, y, pad)) return true;
+  for (const r of rects) if (x > r.x - pad && x < r.x + r.w + pad && y > r.y - pad && y < r.y + r.h + pad) return true;
+  return false;
+}
+function pushOut(o) {
+  for (const r of rects) {
+    const cx = Math.max(r.x, Math.min(o.x, r.x + r.w)), cy = Math.max(r.y, Math.min(o.y, r.y + r.h));
+    const dx = o.x - cx, dy = o.y - cy, d2 = dx * dx + dy * dy;
+    if (d2 < o.r * o.r) {
+      if (d2 === 0) { o.y = r.y + r.h + o.r; continue; }
+      const d = Math.sqrt(d2); o.x = cx + dx / d * o.r; o.y = cy + dy / d * o.r;
+    }
+  }
+  // pond: push back out onto the shore
+  const nx = (o.x - POND.x) / (POND.rx + o.r), ny = (o.y - POND.y) / (POND.ry + o.r), q = nx * nx + ny * ny;
+  if (q < 1) { const s = 1 / Math.sqrt(q || 1e-6); o.x = POND.x + nx * s * (POND.rx + o.r); o.y = POND.y + ny * s * (POND.ry + o.r); }
+  o.x = Math.max(60 + o.r, Math.min(MW - 60 - o.r, o.x)); o.y = Math.max(70 + o.r, Math.min(MH - 50 - o.r, o.y));
+}
+function particles(x, y, col, n, spd = 120) {
+  for (let i = 0; i < n && S.fx.length < 600; i++) {
+    const a = Math.random() * 6.283, v = spd * (0.3 + Math.random());
+    S.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, max: 0.3 + Math.random() * 0.3, col });
+  }
+}
+function ring(x, y, r, col, max = 0.35) { S.fx.push({ ring: true, x, y, r, t: 0, max, col }); }
+function banner(text, t = 2) { S.banner = { text, t }; }
+function placeChest(minD, maxD) {
+  for (let i = 0; i < 80; i++) {
+    const a = Math.random() * 6.283, d = minD + Math.random() * (maxD - minD), x = S.p.x + Math.cos(a) * d, y = S.p.y + Math.sin(a) * d;
+    if (x < 120 || y < 120 || x > MW - 120 || y > MH - 120 || blocked(x, y, 30)) continue;
+    S.chests.push({ x, y, bob: Math.random() * 6 }); return;
+  }
+}
+
+// ---------- combat ----------
+function hurt(e, amt, el, critChance) {
+  if (e.dead) return;
+  let m = 1;
+  if (el === 'fire' && (e.chill > 0 || e.freeze > 0)) m *= 1.5;
+  const crit = Math.random() < critChance;
+  if (crit) { m *= 2; if (S.texts.length < 60) S.texts.push({ x: e.x, y: e.y - e.r, v: Math.round(amt * m), t: 0 }); }
+  e.hp -= amt * m; e.flash = 0.07;
+  if (e.hp <= 0) kill(e);
+}
+function kill(e) {
+  if (e.dead) return;
+  e.dead = true; const t = ET[e.type];
+  S.kills++; S.score += t.sc;
+  S.orbs.push({ x: e.x, y: e.y, v: t.xp, home: false });
+  if (S.surgeT <= 0) S.surge = Math.min(100, S.surge + t.sg);
+  particles(e.x, e.y, t.col, 6, 140);
+  if (e.type === 'shroom') burst(e, false);
+  if (e.type === 'ogre' && Math.random() < 0.12) S.chests.push({ x: e.x, y: e.y, bob: 0 });
+}
+function burst(e, hurtsPlayer) {
+  ring(e.x, e.y, 90, '#e04848', 0.4); particles(e.x, e.y, '#ff9a6a', 16, 220); S.shake = Math.max(S.shake, 4);
+  for (const o of S.enemies) if (o !== e && !o.dead && dist(o, e) < 90) hurt(o, 60, 'toxic', 0);
+  if (hurtsPlayer && dist(S.p, e) < 90) hurtPlayer(25, true);
+}
+function hurtPlayer(a, force) {
+  if (S.p.inv > 0 && !force) return;
+  S.p.hp -= a; S.p.inv = 0.5; S.shake = Math.max(S.shake, 6); S.red = 0.25;
+  if (S.p.hp <= 0) { S.p.hp = 0; S.dead = true; }
+}
+
+// ---------- waves + swarms ----------
+function startWave() {
+  S.wave++; const w = S.wave;
+  S.toSpawn = Math.round(80 + 22 * (w - 1) + 0.8 * (w - 1) ** 2);
+  S.phase = 'wave'; S.spawnT = 0.3; S.swarmT = 6 + Math.random() * 4; banner('WAVE ' + w);
+  if (w > 1) placeChest(300, 800);
+}
+function pickType() {
+  const w = S.wave, r = Math.random() * 100;
+  const ogre = w >= 4 ? Math.min(4 + (w - 4), 14) : 0, shroom = w >= 3 ? Math.min(6 + 1.5 * (w - 3), 18) : 0, bat = w >= 2 ? Math.min(25 + 2 * (w - 2), 40) : 0;
+  if (r < ogre) return 'ogre'; if (r < ogre + shroom) return 'shroom'; if (r < ogre + shroom + bat) return 'bat'; return 'slime';
+}
+function edgePoint(side) {
+  const v = view(); let x, y;
+  for (let i = 0; i < 30; i++) {
+    const s = side === undefined ? Math.floor(Math.random() * 4) : side;
+    if (s === 0) { x = v.x + Math.random() * VW; y = v.y - 80; } else if (s === 1) { x = v.x + Math.random() * VW; y = v.y + VH + 80; }
+    else if (s === 2) { x = v.x - 80; y = v.y + Math.random() * VH; } else { x = v.x + VW + 80; y = v.y + Math.random() * VH; }
+    x = Math.max(70, Math.min(MW - 70, x)); y = Math.max(80, Math.min(MH - 60, y));
+    if (Math.hypot(x - S.p.x, y - S.p.y) > 420) return { x, y };
+  }
+  return { x, y };
+}
+function spawnEnemy(type, x, y) {
+  const t = ET[type], w = S.wave, hp = t.hp * (1 + 0.13 * (w - 1));
+  S.enemies.push({ type, x, y, r: t.r, hp, max: hp, sp: t.sp * Math.min(1 + 0.015 * (w - 1), 1.3), chill: 0, freeze: 0, fimm: 0, iceCd: 0, swell: -1, flash: 0, id: ++uid, dead: false, ph: Math.random() * 6.283 });
+}
+function swarm() {
+  const side = Math.floor(Math.random() * 4), n = 25 + 3 * S.wave, type = Math.random() < 0.5 ? 'bat' : 'slime';
+  const base = edgePoint(side);
+  for (let i = 0; i < n; i++) spawnEnemy(type, base.x + (Math.random() - .5) * (side < 2 ? 500 : 60), base.y + (Math.random() - .5) * (side < 2 ? 60 : 400));
+  banner('SWARM!', 1.2); S.shake = Math.max(S.shake, 3);
+}
+
+// ---------- update ----------
+function update(dt) {
+  S.t += dt;
+  const st = stat(), p = S.p;
+  let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  let my = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
+  const ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
+  const k = Math.min(1, dt / 0.06);
+  p.vx += (mx * st.spd - p.vx) * k; p.vy += (my * st.spd - p.vy) * k;
+  p.x += p.vx * dt; p.y += p.vy * dt; pushOut(p);
+  if (mx) p.face = Math.sign(mx);
+  if (mx || my) p.step += dt * 10;
+  if (p.inv > 0) p.inv -= dt;
+  if (S.surgeT > 0) S.surgeT -= dt;
+  if (S.shake > 0) S.shake = Math.max(0, S.shake - dt * 30);
+  if (S.red > 0) S.red -= dt;
+  if (S.banner.t > 0) S.banner.t -= dt;
+
+  for (const c of S.chests) if (!c.open && dist(c, p) < p.r + 22) { c.open = true; S.chestQueue++; particles(c.x, c.y, '#f2c94c', 22, 190); }
+  S.chests = S.chests.filter(c => !c.open);
+
+  if (S.phase === 'breather') { S.timer -= dt; if (S.timer <= 0) startWave(); }
+  else if (S.phase === 'wave') {
+    S.spawnT -= dt; S.swarmT -= dt;
+    if (S.spawnT <= 0 && S.toSpawn > 0 && S.enemies.length < 320) {
+      S.spawnT = Math.max(0.05, 0.3 * Math.pow(0.92, S.wave - 1));
+      const type = pickType(), n = type === 'ogre' || type === 'shroom' ? 1 : 3 + Math.floor(Math.random() * 5), sp = edgePoint();
+      for (let i = 0; i < Math.min(n, S.toSpawn); i++) { spawnEnemy(type, sp.x + (Math.random() - .5) * 50, sp.y + (Math.random() - .5) * 50); S.toSpawn--; }
+    }
+    if (S.swarmT <= 0 && S.toSpawn > 0 && S.enemies.length < 280) { S.swarmT = 10 + Math.random() * 4; swarm(); }
+    if (S.toSpawn === 0 && S.enemies.length === 0) {
+      S.phase = 'breather'; S.timer = 3; S.score += 100 * S.wave; banner('WAVE CLEARED');
+      for (const o of S.orbs) o.home = true;
+    }
+  }
+
+  castWeapons(dt, st);
+
+  for (const pr of S.proj) {
+    pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+    if (pr.pierce) {
+      for (const e of S.enemies) if (!e.dead && !pr.hit.has(e) && dist(e, pr) < e.r + 10) { pr.hit.add(e); hurt(e, pr.d, 'holy', pr.crit); particles(e.x, e.y, '#f2c94c', 3, 100); }
+      if (pr.life <= 0) pr.dead = true;
+      continue;
+    }
+    let target = null;
+    if (pr.life > 0) for (const e of S.enemies) if (!e.dead && dist(e, pr) < e.r + 6) { target = e; break; }
+    if (target || pr.life <= 0) {
+      pr.dead = true;
+      if (pr.r > 0) { ring(pr.x, pr.y, pr.r, '#f18f3a', 0.2); particles(pr.x, pr.y, '#ffb347', 6, 140); for (const e of S.enemies) if (!e.dead && dist(e, pr) < pr.r + e.r) hurt(e, pr.d, 'fire', pr.crit); }
+      else if (target) { hurt(target, pr.d, 'steel', pr.crit); particles(pr.x, pr.y, '#dfe6ec', 3, 90); }
+    }
+  }
+  S.proj = S.proj.filter(pr => !pr.dead);
+
+  for (const a of S.areas) {
+    a.t += dt; a.tick -= dt;
+    if (a.tick <= 0) { a.tick = a.ti; for (const e of S.enemies) if (!e.dead && dist(e, a) < a.w + e.r) hurt(e, a.d, 'fire', a.crit); }
+  }
+  S.areas = S.areas.filter(a => a.t < a.du);
+
+  const CS = 48, grid = new Map();
+  for (const e of S.enemies) { const key = ((e.x / CS) | 0) * 1000 + ((e.y / CS) | 0); let c = grid.get(key); if (!c) grid.set(key, c = []); c.push(e); }
+  for (const e of S.enemies) {
+    if (e.dead) continue;
+    if (e.flash > 0) e.flash -= dt;
+    e.ph += dt * (e.type === 'bat' ? 14 : 6);
+    if (e.chill > 0) e.chill -= dt;
+    if (e.fimm > 0) e.fimm -= dt;
+    if (e.iceCd > 0) e.iceCd -= dt;
+    if (e.freeze > 0) { e.freeze -= dt; continue; }
+    const d = dist(e, p);
+    if (e.type === 'shroom') {
+      if (e.swell < 0 && d < 70) e.swell = 0.75;
+      if (e.swell >= 0) { e.swell -= dt; if (e.swell <= 0) { e.dead = true; S.kills++; S.score += ET.shroom.sc; S.orbs.push({ x: e.x, y: e.y, v: ET.shroom.xp, home: false }); burst(e, true); } continue; }
+    }
+    let dx = (p.x - e.x) / (d || 1), dy = (p.y - e.y) / (d || 1);
+    if (e.type === 'bat') { const j = Math.sin(S.t * 7 + e.id) * 0.4; const nx = dx - dy * j, ny = dy + dx * j; dx = nx; dy = ny; }
+    if (e.type !== 'bat' && blocked(e.x + dx * (e.r + 22), e.y + dy * (e.r + 22), e.r)) {
+      const s = e.id % 2 ? 1.2 : -1.2, c = Math.cos(s), sn = Math.sin(s);
+      const nx = dx * c - dy * sn, ny = dx * sn + dy * c; dx = nx; dy = ny;
+    }
+    const straggler = S.toSpawn === 0 && S.enemies.length <= 8 ? 2.2 : 1;
+    const spd = e.sp * straggler * (e.chill > 0 ? 0.6 : 1);
+    e.x += dx * spd * dt; e.y += dy * spd * dt;
+    const cx = (e.x / CS) | 0, cy = (e.y / CS) | 0;
+    for (let ix = -1; ix <= 1; ix++) for (let iy = -1; iy <= 1; iy++) {
+      const c = grid.get((cx + ix) * 1000 + cy + iy); if (!c) continue;
+      for (const o of c) {
+        if (o === e || o.dead) continue;
+        const ox = e.x - o.x, oy = e.y - o.y, dd = Math.hypot(ox, oy), min = e.r + o.r;
+        if (dd > 0 && dd < min) { const push = (min - dd) * 0.5; e.x += ox / dd * push; e.y += oy / dd * push; }
+      }
+    }
+    if (e.type !== 'bat') pushOut(e);   // bats fly over trees and the pond
+    if (dist(e, p) < e.r + p.r) hurtPlayer(ET[e.type].dmg);
+  }
+  S.enemies = S.enemies.filter(e => !e.dead);
+
+  for (const o of S.orbs) {
+    const d = dist(o, p);
+    if (o.home || d < st.pick) { o.home = true; const v = 620 * dt; o.x += (p.x - o.x) / (d || 1) * Math.min(v, d); o.y += (p.y - o.y) / (d || 1) * Math.min(v, d); }
+    if (d < p.r + 8) { o.dead = true; S.xp += o.v; }
+  }
+  S.orbs = S.orbs.filter(o => !o.dead);
+  while (S.xp >= need(S.level)) { S.xp -= need(S.level); S.level++; S.pending++; }
+
+  for (const f of S.fx) { f.t += dt; if (!f.ring) { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.92; f.vy *= 0.92; } }
+  S.fx = S.fx.filter(f => f.t < f.max);
+  for (const b of S.bolts) b.t += dt;
+  S.bolts = S.bolts.filter(b => b.t < 0.15);
+  for (const tx of S.texts) { tx.t += dt; tx.y -= 40 * dt; }
+  S.texts = S.texts.filter(tx => tx.t < 0.6);
+
+  if (!S.dead && !S.offer) {
+    if (S.chestQueue > 0) { S.chestQueue--; S.offer = { src: 'chest', cards: draw3() }; }
+    else if (S.pending > 0) { S.pending--; S.offer = { src: 'level', cards: draw3() }; }
+  }
+}
+
+function aimAngle(p) { const v = view(); return Math.atan2(mouse.y + v.y - p.y, mouse.x + v.x - p.x); }
+function castWeapons(dt, st) {
+  const p = S.p;
+  for (const w of S.weapons) {
+    const def = W_DEF[w.id], rate = (1 + 0.15 * w.rate) * st.atk, dmg = def.dmg * (1 + 0.2 * w.dmg) * st.dmg, crit = 0.06 * w.crit + st.crit;
+    if (def.kind === 'orbit') {
+      const n = 2 + st.proj, or = def.or * st.area;
+      w.ang += def.spin * Math.min(rate, 3) * dt;
+      for (let i = 0; i < n; i++) {
+        const a = w.ang + i * 6.283 / n, x = p.x + Math.cos(a) * or, y = p.y + Math.sin(a) * or;
+        for (const e of S.enemies) if (!e.dead && e.iceCd <= 0 && Math.hypot(e.x - x, e.y - y) < e.r + 12) { hurt(e, dmg, 'steel', crit); e.iceCd = 0.4 / rate; }
+      }
+      continue;
+    }
+    if (def.kind === 'trail') {
+      w.acc += Math.hypot(p.x - S.lastX, p.y - S.lastY);
+      if (w.acc >= 22) { w.acc = 0; S.areas.push({ x: p.x, y: p.y + 10, w: def.w * st.area, du: def.du, d: dmg, t: 0, tick: 0, ti: 0.25 / rate, crit }); }
+      continue;
+    }
+    w.cd -= dt;
+    if (w.cd > 0) continue;
+    if (def.kind === 'proj' || def.kind === 'lance') {
+      const n = 1 + st.proj, pierce = def.kind === 'lance';
+      const angles = [];
+      if (aimMode === 'manual') { const base = aimAngle(p); for (let i = 0; i < n; i++) angles.push(base + (i - (n - 1) / 2) * 0.14); }
+      else {
+        const targets = S.enemies.filter(e => !e.dead && dist(e, p) < (pierce ? 750 : 620)).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, n);
+        if (!targets.length) { w.cd = 0; continue; }
+        for (let i = 0; i < n; i++) { const t = targets[i] || targets[0]; let a = Math.atan2(t.y - p.y, t.x - p.x); if (!targets[i]) a += (i % 2 ? 1 : -1) * 0.21 * i; angles.push(a); }
+      }
+      for (const a of angles) S.proj.push({ x: p.x, y: p.y, vx: Math.cos(a) * def.speed, vy: Math.sin(a) * def.speed, d: dmg, r: def.area ? def.area * st.area : 0, life: pierce ? 0.9 : 0.85, crit, pierce, hit: pierce ? new Set() : null, w: w.id });
+      p.aim = angles[0];
+    } else if (def.kind === 'light') {
+      const pool = S.enemies.filter(e => !e.dead && dist(e, p) < 420);
+      if (!pool.length) { w.cd = 0; continue; }
+      let cur = pool[Math.floor(Math.random() * pool.length)]; const hitSet = new Set([cur]); const pts = [{ x: p.x, y: p.y - 20 }, { x: cur.x, y: cur.y }];
+      hurt(cur, dmg, 'light', crit);
+      for (let i = 0; i < 2 + st.proj; i++) {
+        let best = null, bd = 170;
+        for (const e of S.enemies) if (!e.dead && !hitSet.has(e)) { const d = dist(e, cur); if (d < bd) { bd = d; best = e; } }
+        if (!best) break; hitSet.add(best); pts.push({ x: best.x, y: best.y }); hurt(best, dmg, 'light', crit); cur = best;
+      }
+      S.bolts.push({ pts, t: 0 });
+    } else if (def.kind === 'nova') {
+      const r = def.area * st.area;
+      ring(p.x, p.y, r, '#9fe0ff', 0.45); particles(p.x, p.y, '#dff5ff', 18, 280);
+      for (const e of S.enemies) if (!e.dead && dist(e, p) < r + e.r) { hurt(e, dmg, 'ice', crit); if (e.fimm <= 0 && !e.dead) { e.freeze = def.freeze; e.fimm = def.freeze + 2; } }
+    }
+    w.cd = def.cd / rate;
+  }
+  S.lastX = p.x; S.lastY = p.y;
+}
+
+// ---------- cards ----------
+function draw3() {
+  const pool = [];
+  if (S.weapons.length < 3) for (const id in W_DEF) if (!S.weapons.some(w => w.id === id)) pool.push({ k: 'weapon', id, wt: 1.6 });
+  for (const w of S.weapons) for (const u in UP) if (w[u] < UP[u].max) pool.push({ k: 'up', wid: w.id, u, wt: 1 });
+  for (const a in AB) if (lv(a) < 10) pool.push({ k: 'ab', id: a, wt: 0.8 });
+  const out = [];
+  while (out.length < 3 && pool.length) {
+    let r = Math.random() * pool.reduce((s, c) => s + c.wt, 0), i = 0;
+    for (; i < pool.length - 1; i++) { r -= pool[i].wt; if (r <= 0) break; }
+    out.push(pool.splice(i, 1)[0]);
+  }
+  while (out.length < 3) out.push({ k: 'heal' });
+  return out;
+}
+function choose(i) {
+  const c = S.offer && S.offer.cards[i]; if (!c) return;
+  const wasStart = S.offer.src === 'start';
+  if (c.k === 'weapon') { S.weapons.push(newWeapon(c.id)); if (S.weapons.length === 3) { S.locked = true; banner('LOADOUT LOCKED', 2); } }
+  else if (c.k === 'up') S.weapons.find(w => w.id === c.wid)[c.u]++;
+  else if (c.k === 'ab') { S.ab[c.id] = lv(c.id) + 1; if (c.id === 'vital') S.p.hp += 20; }
+  else S.p.hp = Math.min(stat().maxHp, S.p.hp + stat().maxHp * 0.3);
+  S.offer = null;
+  if (wasStart) banner('OPEN THE CHESTS!', 2);
+}
+function cardInfo(c) {
+  if (c.k === 'weapon') { const d = W_DEF[c.id]; return { tag: S.weapons.length === 0 ? 'STARTING WEAPON' : 'NEW WEAPON  ' + (S.weapons.length + 1) + '/3', name: d.name, desc: d.desc, col: d.col, icon: c.id }; }
+  if (c.k === 'up') { const d = W_DEF[c.wid], w = S.weapons.find(w => w.id === c.wid); return { tag: d.name.toUpperCase(), name: UP[c.u].name, desc: UP[c.u].desc + '   (Lv ' + w[c.u] + ' → ' + (w[c.u] + 1) + ')', col: d.col, icon: c.wid, up: true }; }
+  if (c.k === 'ab') { const d = AB[c.id]; return { tag: 'ABILITY', name: d.name, desc: d.desc + '   (Lv ' + lv(c.id) + ' → ' + (lv(c.id) + 1) + ')', col: d.col }; }
+  return { tag: 'FILLER', name: 'Healing', desc: 'Heal 30% of max health', col: '#e05a8a' };
+}
+
+// ---------- input ----------
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (S.dead) { if (e.code === 'Enter') newRun(); return; }
+  if (S.offer) {
+    if (e.code === 'Digit1') choose(0); if (e.code === 'Digit2') choose(1); if (e.code === 'Digit3') choose(2);
+    if (e.code === 'KeyR' && S.rerolls > 0 && S.offer.src !== 'start') { S.rerolls--; S.offer.cards = draw3(); }
+    return;
+  }
+  if (e.code === 'Escape') S.paused = !S.paused;
+  if (e.code === 'KeyE') { aimMode = aimMode === 'auto' ? 'manual' : 'auto'; cv.style.cursor = aimMode === 'manual' ? 'crosshair' : 'default'; banner(aimMode === 'manual' ? 'MANUAL AIM' : 'AUTO AIM', 1.2); }
+  if (e.code === 'Space' && S.surge >= 100 && !S.paused) { S.surge = 0; S.surgeT = 8; banner('SURGE!', 1.2); }
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { if (!S.dead) S.paused = true; for (const k in keys) keys[k] = false; });
+cv.addEventListener('mousemove', e => {
+  const rc = cv.getBoundingClientRect();
+  mouse.x = (e.clientX - rc.left) * 1280 / rc.width; mouse.y = (e.clientY - rc.top) * 720 / rc.height;
+});
+cv.addEventListener('mousedown', () => {
+  if (!S.offer) return;
+  S.cardRects.forEach((r, i) => { if (mouse.x > r.x && mouse.x < r.x + r.w && mouse.y > r.y && mouse.y < r.y + r.h) choose(i); });
+});
+
+// ---------- render ----------
+function px(x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+function drawWorld(v) {
+  ctx.imageSmoothingEnabled = false;
+  // ground: one pre-rendered canvas, cropped to the view
+  ctx.drawImage(ground, v.x / PX, v.y / PX, VW / PX, VH / PX, v.x, v.y, VW, VH);
+  // animated pond ripples
+  if (Math.abs(POND.x - (v.x + VW / 2)) < VW && Math.abs(POND.y - (v.y + VH / 2)) < VH) {
+    for (let i = 0; i < 9; i++) {
+      const a = i * 0.7, rx = POND.x + Math.cos(a + S.t * 0.2) * POND.rx * 0.6, ry = POND.y + Math.sin(a * 1.3) * POND.ry * 0.55;
+      const len = 12 + Math.sin(S.t * 2 + i) * 6; px(rx - len / 2, ry, len, 3, 'rgba(255,255,255,0.45)');
+    }
+    for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.4; spr('bush', POND.x + Math.cos(a) * (POND.rx + 30), POND.y + Math.sin(a) * (POND.ry + 26)); }
+  }
+  // walk-through decorations
+  for (const d of decor) {
+    if (d.x < v.x - 40 || d.x > v.x + VW + 40 || d.y < v.y - 40 || d.y > v.y + VH + 40) continue;
+    if (d.kind === 'flower') { px(d.x, d.y + 3, 3, 6, '#2a6e28'); px(d.x - 3, d.y - 3, 9, 6, d.c); px(d.x, d.y - 3, 3, 3, '#f2c94c'); }
+    else if (d.kind === 'tuft') { const sw = Math.sin(S.t * 2 + d.x) * 1.5; px(d.x + sw, d.y - 6, 3, 9, '#2e7d32'); px(d.x - 4, d.y - 3, 3, 6, '#3f9a3a'); px(d.x + 4 + sw, d.y - 4, 3, 7, '#3f9a3a'); }
+    else spr(d.kind, d.x, d.y);
+  }
+}
+function drawTrees(v, front) {
+  for (const p of props) {
+    if (p.x < v.x - 80 || p.x > v.x + VW + 80 || p.y < v.y - 80 || p.y > v.y + VH + 80) continue;
+    if (p.kind === 'tree') { if (!front) { ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 18, 26, 8, 0, 0, 6.283); ctx.fill(); spr('tree', p.x, p.y - 4); } }
+    else if (!front) spr(p.kind, p.x, p.y);
+  }
+}
+function drawEnemy(e) {
+  const t = ET[e.type]; let sx = 1, sy = 1, oy = 0, name = t.spr;
+  if (e.type === 'slime') { const b = Math.sin(e.ph); sx = 1 + b * 0.12; sy = 1 - b * 0.12; oy = -Math.max(0, b) * 5; }
+  if (e.type === 'bat') { name = Math.sin(e.ph) > 0 ? 'bat' : 'bat2'; oy = Math.sin(e.ph * 0.5) * 4 - 10; }
+  if (e.type === 'ogre' || e.type === 'shroom') oy = -Math.abs(Math.sin(e.ph * 0.6)) * 3;
+  if (e.swell >= 0) { const s = 1 + (0.75 - e.swell) * 0.7; sx *= s; sy *= s; if (Math.floor(S.t * 20) % 2) name += '_w'; }
+  else if (e.flash > 0) name += '_w';
+  else if (e.chill > 0 || e.freeze > 0) name += '_i';
+  ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.8, e.r * 0.9, e.r * 0.35, 0, 0, 6.283); ctx.fill();
+  spr(name, e.x, e.y + oy, { sx, sy, flip: S.p.x < e.x });
+  if (e.hp < e.max && e.type !== 'bat') { const w = e.r * 2.2; px(e.x - w / 2, e.y + e.r + 6, w, 4, '#3a1010'); px(e.x - w / 2, e.y + e.r + 6, w * Math.max(0, e.hp / e.max), 4, '#e04848'); }
+  if (e.swell >= 0) { ctx.strokeStyle = 'rgba(224,72,72,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, 90, 0, 6.283); ctx.stroke(); }
+}
+function render() {
+  const v = view(), sx = (Math.random() - .5) * S.shake, sy = (Math.random() - .5) * S.shake;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#1f4a1c'; ctx.fillRect(0, 0, VW, VH);
+  ctx.setTransform(1, 0, 0, 1, -v.x + sx, -v.y + sy);
+  drawWorld(v);
+  for (const a of S.areas) { const k = 1 - a.t / a.du; px(a.x - a.w * 0.6, a.y - a.w * 0.3, a.w * 1.2, a.w * 0.6, `rgba(255,${100 + Math.random() * 80 | 0},40,${0.25 + k * 0.45})`); if (Math.random() < 0.3) px(a.x + (Math.random() - .5) * a.w, a.y - Math.random() * a.w, 3, 3, '#ffd84a'); }
+  drawTrees(v, false);
+  for (const c of S.chests) spr('chest', c.x, c.y + Math.sin(S.t * 3 + c.bob) * 3);
+  for (const o of S.orbs) { const s = o.v >= 3 ? 9 : 6; px(o.x - s / 2, o.y - s / 2, s, s, '#2f8f5a'); px(o.x - s / 2 + 1.5, o.y - s / 2 + 1.5, s - 3, s - 3, '#5ff0a0'); }
+  // y-sort enemies + player
+  const p = S.p, list = S.enemies.slice(); list.push(null);
+  list.sort((a, b) => (a ? a.y : p.y) - (b ? b.y : p.y));
+  for (const e of list) {
+    if (e) { drawEnemy(e); continue; }
+    if (aimMode === 'manual') p.aim = aimAngle(p);
+    if (S.surgeT > 0) { ctx.fillStyle = 'rgba(255,215,80,0.3)'; ctx.beginPath(); ctx.arc(p.x, p.y, 34 + Math.sin(S.t * 12) * 3, 0, 6.283); ctx.fill(); }
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 20, 15, 5, 0, 0, 6.283); ctx.fill();
+    const bob = Math.abs(Math.sin(p.step)) * 3, frame = Math.floor(p.step) % 2 ? 'knight2' : 'knight';
+    spr(p.inv > 0 && Math.floor(S.t * 30) % 2 ? frame + '_w' : frame, p.x, p.y - bob, { flip: p.face < 0 });
+  }
+  const st = stat();
+  const bl = S.weapons.find(w => w.id === 'blades');
+  if (bl) { const n = 2 + st.proj, or = W_DEF.blades.or * st.area; for (let i = 0; i < n; i++) { const a = bl.ang + i * 6.283 / n; spr('sword', p.x + Math.cos(a) * or, p.y + Math.sin(a) * or, { rot: a + 1.5708 }); } }
+  for (const pr of S.proj) {
+    const a = Math.atan2(pr.vy, pr.vx);
+    if (pr.w === 'knives') spr('knife', pr.x, pr.y, { rot: a });
+    else if (pr.w === 'spear') spr('spear', pr.x, pr.y, { rot: a });
+    else { px(pr.x - 7, pr.y - 7, 14, 14, '#c4501e'); px(pr.x - 5, pr.y - 5, 10, 10, '#f18f3a'); px(pr.x - 2, pr.y - 4, 5, 5, '#ffe08a'); if (Math.random() < 0.5) S.fx.push({ x: pr.x, y: pr.y, vx: 0, vy: -20, t: 0, max: 0.25, col: '#ffb347' }); }
+  }
+  ctx.strokeStyle = '#fff3a0'; ctx.lineWidth = 3;
+  for (const b of S.bolts) { ctx.beginPath(); b.pts.forEach((q, i) => { const jx = i ? (Math.random() - .5) * 10 : 0, jy = i ? (Math.random() - .5) * 10 : 0; i ? ctx.lineTo(q.x + jx, q.y + jy) : ctx.moveTo(q.x, q.y); }); ctx.stroke(); }
+  for (const f of S.fx) {
+    const k = 1 - f.t / f.max; ctx.globalAlpha = Math.max(0, k);
+    if (f.ring) { ctx.strokeStyle = f.col; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1 - k * 0.6), 0, 6.283); ctx.stroke(); }
+    else px(f.x - 2, f.y - 2, 4, 4, f.col);
+  }
+  ctx.globalAlpha = 1;
+  // ambient fireflies + drifting leaves
+  for (const a of ambient) {
+    a.ph += 0.016;
+    if (a.kind === 'fly') { const x = a.x + Math.sin(a.ph) * 30, y = a.y + Math.cos(a.ph * 0.7) * 20; ctx.globalAlpha = 0.4 + Math.sin(a.ph * 3) * 0.4; px(x, y, 3, 3, '#fff7a0'); }
+    else { a.x += 0.4; a.y += 0.25; if (a.x > MW) a.x = 0; if (a.y > MH) a.y = 0; ctx.globalAlpha = 0.7; px(a.x + Math.sin(a.ph * 2) * 10, a.y, 6, 3, '#8bc34a'); }
+  }
+  ctx.globalAlpha = 1;
+  for (const tx of S.texts) { ctx.globalAlpha = 1 - tx.t / 0.6; txt(tx.v + '!', tx.x, tx.y, 16, '#ffde43', 'center'); }
+  ctx.globalAlpha = 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (const c of S.chests) {
+    const cx = c.x - v.x, cy = c.y - v.y;
+    if (cx > 0 && cx < VW && cy > 0 && cy < VH) continue;
+    const a = Math.atan2(cy - VH / 2, cx - VW / 2), x = Math.max(30, Math.min(VW - 30, VW / 2 + Math.cos(a) * (VW / 2 - 40))), y = Math.max(80, Math.min(VH - 60, VH / 2 + Math.sin(a) * (VH / 2 - 40)));
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -10); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fillStyle = '#f2c94c'; ctx.fill(); ctx.strokeStyle = '#1b1b24'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+  }
+  if (S.red > 0 || p.hp < st.maxHp * 0.25) {
+    const a = S.red > 0 ? S.red * 1.2 : 0.18 + Math.sin(S.t * 6) * 0.08;
+    const rg = ctx.createRadialGradient(VW / 2, VH / 2, 320, VW / 2, VH / 2, 760);
+    rg.addColorStop(0, 'rgba(230,40,40,0)'); rg.addColorStop(1, `rgba(230,40,40,${Math.min(0.45, a)})`);
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, VW, VH);
+  }
+  hud(st);
+}
+function txt(s, x, y, size, col = '#ffffff', align = 'left') {
+  ctx.font = `bold ${size}px "Trebuchet MS", "Segoe UI", Arial, sans-serif`; ctx.textAlign = align; ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(3, size / 5); ctx.strokeStyle = '#1b1b24'; ctx.strokeText(s, x, y);
+  ctx.fillStyle = col; ctx.fillText(s, x, y);
+}
+function panel(x, y, w, h, fill = 'rgba(40,60,110,0.85)') { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#1b1b24'; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 2; ctx.strokeRect(x + 4, y + 4, w - 8, h - 8); }
+function bar(x, y, w, h, f, col) { px(x - 3, y - 3, w + 6, h + 6, '#1b1b24'); px(x, y, w, h, '#3a3a4a'); if (f > 0) px(x, y, w * Math.min(1, f), h, col); px(x, y, w * Math.min(1, Math.max(0, f)), 3, 'rgba(255,255,255,0.3)'); }
+function hud(st) {
+  bar(VW / 2 - 300, VH - 32, 600, 14, S.xp / need(S.level), '#5ff0a0');
+  txt('Lvl ' + S.level, VW / 2, VH - 21, 13, '#ffffff', 'center');
+  // hearts
+  const hearts = Math.ceil(st.maxHp / 20), fullHp = S.p.hp / 20;
+  for (let i = 0; i < hearts; i++) { const f = Math.max(0, Math.min(1, fullHp - i)), x = 18 + i * 30, y = 16; heart(x, y, f); }
+  txt('Aim: ' + (aimMode === 'manual' ? 'MANUAL' : 'AUTO') + '  [E]', 18, 62, 14, aimMode === 'manual' ? '#9fd6ff' : '#ffffff');
+  txt('WAVE ' + Math.max(1, S.wave), VW / 2, 40, 30, '#ffffff', 'center');
+  txt(S.phase === 'breather' ? 'Next wave in ' + Math.ceil(S.timer) : (S.toSpawn + S.enemies.length) + ' monsters left', VW / 2, 64, 16, '#ffffff', 'center');
+  txt('Score ' + S.score, VW - 16, 30, 18, '#ffffff', 'right');
+  txt(fps + ' FPS', VW - 16, 50, 12, '#dddddd', 'right');
+  txt('SURGE', 18, VH - 20, 14, '#ffffff');
+  bar(82, VH - 32, 170, 14, S.surgeT > 0 ? S.surgeT / 8 : S.surge / 100, S.surge >= 100 && Math.floor(S.t * 4) % 2 ? '#fff3a0' : '#ffb443');
+  if (S.surge >= 100) txt('SPACE', 262, VH - 20, 14, '#ffde43');
+  let y = 78;
+  txt('WEAPONS ' + S.weapons.length + '/3' + (S.locked ? '  · LOCKED' : ''), VW - 16, y, 14, S.locked ? '#ffde43' : '#ffffff', 'right'); y += 20;
+  for (const w of S.weapons) { txt(W_DEF[w.id].name + '   DMG ' + w.dmg + ' · RATE ' + w.rate + ' · CRIT ' + w.crit, VW - 16, y, 14, W_DEF[w.id].col, 'right'); y += 19; }
+  const abs = Object.keys(S.ab);
+  if (abs.length) { y += 6; txt('ABILITIES', VW - 16, y, 14, '#ffffff', 'right'); y += 19; for (const a of abs) { txt(AB[a].name + ' ' + S.ab[a], VW - 16, y, 13, AB[a].col, 'right'); y += 17; } }
+  if (S.banner.t > 0) { ctx.globalAlpha = Math.min(1, S.banner.t); txt(S.banner.text, VW / 2, 200, 52, '#ffffff', 'center'); ctx.globalAlpha = 1; }
+  if (S.t < 10 && !S.offer) txt('Walk into chests to open them  ·  WASD move  ·  E toggle aim  ·  SPACE Surge  ·  ESC pause', VW / 2, VH - 58, 15, '#ffffff', 'center');
+  if (S.offer) cardScreen();
+  else if (S.paused) overlay('Paused', 'Press ESC to resume');
+  if (S.dead) overlay('You died', 'Wave ' + S.wave + '  ·  ' + S.kills + ' kills  ·  score ' + S.score + '  ·  level ' + S.level + '   —   ENTER to play again');
+}
+function heart(x, y, f) {
+  const H = ['.kk.kk.', 'krrkrrk', 'krrrrrk', 'krrrrrk', '.krrrk.', '..krk..', '...k...'];
+  H.forEach((row, ry) => [...row].forEach((ch, rx) => { if (ch === '.') return; const filled = rx / 7 < f; px(x + rx * 3, y + ry * 3, 3, 3, ch === 'k' ? '#1b1b24' : filled ? (ry < 2 && rx % 3 === 1 ? '#ff8a8a' : '#e04848') : '#4a2a2a'); }));
+}
+function overlay(t, sub) {
+  ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(0, 0, VW, VH);
+  txt(t, VW / 2, VH / 2 - 10, 60, t === 'You died' ? '#e04848' : '#ffffff', 'center');
+  txt(sub, VW / 2, VH / 2 + 34, 18, '#ffffff', 'center');
+}
+function cardScreen() {
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(0, 0, VW, VH);
+  if (S.offer.src === 'chest') { spr('chest', VW / 2, 110, { sx: 1.6, sy: 1.6 }); txt('Chest!', VW / 2, 170, 40, '#ffde43', 'center'); }
+  else if (S.offer.src === 'start') txt('Choose your starting weapon', VW / 2, 160, 40, '#ffde43', 'center');
+  else txt('Level up!', VW / 2, 160, 48, '#ffde43', 'center');
+  S.cardRects = [];
+  S.offer.cards.forEach((c, i) => {
+    const info = cardInfo(c), w = 300, h = 300, x = VW / 2 - 480 + i * 330, y = 200;
+    S.cardRects.push({ x, y, w, h });
+    panel(x, y, w, h);
+    px(x + 3, y + 3, w - 6, 44, info.col); px(x + 3, y + 47, w - 6, 3, '#1b1b24');
+    txt(info.tag, x + w / 2, y + 32, 15, '#ffffff', 'center');
+    const ic = info.icon;
+    if (ic === 'knives') spr('knife', x + w / 2, y + 112, { sx: 2.2, sy: 2.2 });
+    else if (ic === 'spear') spr('spear', x + w / 2, y + 112, { sx: 2, sy: 2 });
+    else if (ic === 'blades') spr('sword', x + w / 2, y + 112, { sx: 1.8, sy: 1.8, rot: 0.6 });
+    else { px(x + w / 2 - 30, y + 82, 60, 60, '#1b1b24'); px(x + w / 2 - 26, y + 86, 52, 52, info.col); px(x + w / 2 - 26, y + 86, 52, 8, 'rgba(255,255,255,0.35)'); }
+    if (info.up) txt('▲', x + w / 2 + 40, y + 96, 26, '#5ff0a0', 'center');
+    txt(info.name, x + w / 2, y + 190, 24, '#ffffff', 'center');
+    txt(info.desc, x + w / 2, y + 228, 13, '#e8eefc', 'center');
+    txt('[' + (i + 1) + ']', x + w / 2, y + h - 18, 16, '#ffde43', 'center');
+  });
+  const rr = S.offer.src !== 'start' && S.rerolls > 0 ? '   ·   R = reroll (' + S.rerolls + ' left)' : '';
+  txt('Press 1 / 2 / 3 or click a card' + rr, VW / 2, 560, 16, '#ffffff', 'center');
+  if (!S.locked) txt('Weapons ' + S.weapons.length + '/3: once you hold 3, your loadout is locked and you only roll upgrades', VW / 2, 590, 14, '#ffffff', 'center');
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  fpsAcc += dt; fpsN++; if (fpsAcc >= 0.5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+  if (!S.paused && !S.offer && !S.dead) update(dt);
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
