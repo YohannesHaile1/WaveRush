@@ -43,7 +43,8 @@ XP gems fly to you as soon as monsters drop them.
 
 - **Weapons:** you can hold **3**. Once you have 3, your loadout is locked and you only roll upgrades for those weapons.
 - **Weapon upgrades** add a small rolled boost: **+3–8% Damage and Size**, plus one bonus (**+1 Projectile**, **+3–8% Attack Speed** or **+3–8% Crit Chance**). Weapons go up to level 20.
-- **Abilities** stack up to level 10 and boost your whole build.
+- **Abilities** stack up to level 10 and boost your whole build. Weapon upgrade cards come up more often than ability cards.
+- **Movement speed** grows by itself as you level (+1.5% per level, up to +45%).
 - Picks come from **chests** (3 at the start, one per wave, sometimes dropped by ogres and golems) and **level-ups**.
 
 | Weapons (10) | |
@@ -65,8 +66,6 @@ XP gems fly to you as soon as monsters drop them.
 | Projectiles | +1 projectile / blade / shield / arc (all weapons) |
 | Damage | +10% damage (all weapons) |
 | Crit Chance | +4% crit chance (all weapons) |
-| Movement Speed | +6% movement speed |
-| Armor | −6% damage taken |
 | XP Gain | +12% XP |
 | Regeneration | +0.8 health per second |
 
