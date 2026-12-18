@@ -31,7 +31,7 @@ Open `spike/castle.html` in a modern desktop browser (Chrome, Edge or Firefox). 
 1. **Choose a starting weapon** from 3 random options, then open the 3 chests around you.
 2. **Survive the wave.** Monsters pour in through the four gates, with **huge swarms** every few seconds (each one announced 2 s ahead, with its gate flashing red). Waves start short and get longer.
 3. **Clear every monster.** The last few rush toward you and red arrows point to any off-screen.
-4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map. Until you step in, an **after-wave swarm** keeps coming and ramps up hard, so you can farm extra XP, but by about 75 s it overwhelms you and nobody survives past about 90 s.
+4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map. Until you step in, an **after-wave swarm** keeps coming and ramps up hard, so you can farm extra XP. After 1 minute it gets drastically harder, by about 75 s it overwhelms you, and nobody survives past about 90 s. Swarms only send mini-bosses that close in (Berserkers and Slime Kings), never ranged ones.
 5. After the final wave, the portal takes you to **The Void** for the **boss fight**.
 6. Beat the boss and the **Endless Swarm** begins. It escalates nonstop and always ends your run within about a minute. Your score is how long you last.
 
@@ -58,7 +58,7 @@ XP gems fly to you as soon as monsters drop them.
 | Rocket Launcher | Slow rockets with a big explosion |
 | Holy Aura | A glowing circle around you that pulses damage into everything inside (about every 0.4 s) |
 | Orbiting Blades | Swords that spin around you |
-| Spinning Shields | Shields that circle you and knock monsters back |
+| Spinning Shields | Shields that circle well out from you and knock monsters back |
 
 | Abilities | Effect per level |
 |---|---|
@@ -77,7 +77,10 @@ XP gems fly to you as soon as monsters drop them.
 | Bat | Fast and fragile, flies over obstacles |
 | Boom Shroom | Explodes when it dies, or swells up and bursts next to you |
 | Ogre | Slow and tough. Sometimes drops a chest |
-| Skeleton | Raised by Necromancers |
+| Goblin | Small, fast, with a dagger |
+| Spider | Skitters at you in a jittery zig-zag |
+| Imp | Little winged devil that flies over obstacles |
+| Skeleton | Bony runner, also raised by Necromancers |
 | Voidling | The boss's minions |
 
 **Mini-bosses (elites)** show up several times per wave: 1 in wave 1, rising to about 6 by wave 5 (up to 12 in the full game). Each one gains **+18% health and +10% damage per wave**, and its name tag shows its level. They have a glowing aura and their own health bar.
