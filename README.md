@@ -30,7 +30,7 @@ Open `spike/castle.html` in a modern desktop browser (Chrome, Edge or Firefox). 
 1. **Choose a starting weapon** from 3 random options, then open the 3 chests around you.
 2. **Survive the wave.** Monsters pour in through the four gates, with **huge swarms** every few seconds (each one announced 2 s ahead, with its gate flashing red). Waves start short and get longer.
 3. **Clear every monster.** The last few rush toward you and red arrows point to any off-screen.
-4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map. Until you step in, an **after-wave swarm** keeps coming and ramps up hard, so you can farm extra XP. After 1 minute it gets drastically harder, by about 75 s it overwhelms you, and nobody survives past about 90 s. Swarms only send mini-bosses that close in (Berserkers and Slime Kings), never ranged ones.
+4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map. Until you step in, an **after-wave swarm** keeps coming and ramps up hard, so you can farm extra XP. After 1 minute it gets drastically harder, by about 75 s it overwhelms you, and nobody survives past about 90 s. Swarms only send Berserkers and Slime Kings.
 5. After the final wave, the portal takes you to **The Void** for the **boss fight**.
 6. Beat the boss and the **Endless Swarm** begins. It escalates nonstop and always ends your run within about a minute. Your score is how long you last.
 
@@ -88,13 +88,13 @@ XP gems fly to you as soon as monsters drop them.
 
 | Mini-boss | Ability |
 |---|---|
-| **Dark Wizard** | Keeps its distance and **shoots fireballs**. Dash to dodge |
+| **Dark Wizard** | **Blinks next to you**, glows, then lets off an **arcane burst**. Step or dash out of the ring |
 | **Berserker** | Flashes a warning line, then **charges** straight through where you stood |
-| **Stone Golem** | Huge and tanky. **Throws boulders** where you're heading |
+| **Stone Golem** | Huge and tanky. When it reaches you it **slams the ground**. Get out of the red ring |
 | **Slime King** | Oozes out slimes as it moves and **splits into 4 slimes** when killed |
-| **Necromancer** | Keeps away and **raises skeletons** around itself |
+| **Necromancer** | Walks at you and **raises skeletons** around itself |
 
-Most mini-bosses have a chance to drop a chest.
+No monster except the final boss has a ranged attack. Most mini-bosses have a chance to drop a chest.
 
 ### Arenas
 
