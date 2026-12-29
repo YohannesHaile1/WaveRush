@@ -18,7 +18,6 @@ Open `spike/castle.html` in a modern desktop browser (Chrome, Edge or Firefox). 
 | **Left click** | Dash toward the cursor (0.25 s cooldown; you can't be hit while dashing) |
 | **Mouse wheel** | Zoom in and out (smooth) |
 | **E** | Toggle auto-aim / manual aim (manual aims the gun weapons at your cursor) |
-| **Space** | Activate **Surge** when its meter is full (faster, stronger for 8 s) |
 | **1 / 2 / 3** or click | Pick a card on the chest / level-up screen |
 | **R** | Reroll the cards (2 per run) |
 | **Esc** | Pause. Click anywhere to resume |
@@ -36,6 +35,8 @@ Open `spike/castle.html` in a modern desktop browser (Chrome, Edge or Firefox). 
 6. Beat the boss and the **Endless Swarm** begins. It escalates nonstop and always ends your run within about a minute. Your score is how long you last.
 
 XP gems fly to you as soon as monsters drop them.
+
+**Surge** fills as you kill monsters and fires automatically when the bar is full: +67% attack speed, +25% damage and +30% movement speed for 8 seconds.
 
 **Enemy health adapts to you.** After each wave, your build's DPS (shown top-right) is compared with an average build at the same number of picks. If you're stronger, the next wave's monsters, mini-bosses and boss get tougher (up to 2.5×). If you're weaker, they get a little easier (down to 0.75×).
 

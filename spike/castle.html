@@ -639,6 +639,7 @@ function update(dt) {
   if (p.inv > 0) p.inv -= dt;
   if (lv('regen') && !S.dead) p.hp = Math.min(st.maxHp, p.hp + 0.8 * lv('regen') * dt);   // Regeneration
   if (S.surgeT > 0) S.surgeT -= dt;
+  if (S.surge >= 100 && S.surgeT <= 0 && !S.dead) { S.surge = 0; S.surgeT = 8; banner('SURGE!', 1.2); sfx('surge'); }   // automatic Surge
   if (S.shake > 0) S.shake = Math.max(0, S.shake - dt * 30);
   if (S.red > 0) S.red -= dt;
   if (S.banner.t > 0) S.banner.t -= dt;
@@ -832,7 +833,7 @@ function update(dt) {
 
   for (const o of S.orbs) {
     const d = dist(o, p); o.ph += dt * 4;
-    if (o.home || d < PICKUP_RADIUS) { o.home = true; const v = 900 * dt; o.x += (p.x - o.x) / (d || 1) * Math.min(v, d); o.y += (p.y - o.y) / (d || 1) * Math.min(v, d); }
+    if (o.home || d < PICKUP_RADIUS) { o.home = true; const v = Math.max(1600, d * 5) * dt; o.x += (p.x - o.x) / (d || 1) * Math.min(v, d); o.y += (p.y - o.y) / (d || 1) * Math.min(v, d); }
     if (d < p.r + 10) { o.dead = true; sfx('xp'); S.xp += o.v * (1 + 0.12 * lv('xpgain')); }
   }
   S.orbs = S.orbs.filter(o => !o.dead);
@@ -1348,8 +1349,8 @@ function render() {
   // XP gems: big, glowing, bobbing
   for (const o of S.orbs) {
     const big = o.v >= 3, by = Math.sin(o.ph) * 3;
-    ctx.globalAlpha = 0.28 + Math.sin(o.ph * 1.5) * 0.1; ctx.fillStyle = big ? '#b077ff' : '#55f5c0'; ctx.beginPath(); ctx.arc(o.x, o.y + by, big ? 15 : 11, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
-    spr(big ? 'gemB' : 'gem', o.x, o.y + by, big ? { sx: 1.05, sy: 1.05 } : { sx: 0.8, sy: 0.8 });
+    ctx.globalAlpha = 0.28 + Math.sin(o.ph * 1.5) * 0.1; ctx.fillStyle = big ? '#b077ff' : '#55f5c0'; ctx.beginPath(); ctx.arc(o.x, o.y + by, big ? 9 : 6, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
+    spr(big ? 'gemB' : 'gem', o.x, o.y + by, big ? { sx: 0.7, sy: 0.7 } : { sx: 0.5, sy: 0.5 });
   }
   if (S.phase === 'portal') {
     const k = Math.min(1, S.portalT), r = 70 * k;
@@ -1468,7 +1469,7 @@ function hud(st) {
   if (S.dpsNoteT > 0 && S.lastDps) { S.dpsNoteT -= 1 / 60; ctx.globalAlpha = Math.min(1, S.dpsNoteT); txt('Your DPS ' + Math.round(S.lastDps) + '  ->  enemy health x' + S.hpScale.toFixed(2), VW / 2, 240, 18, '#ffde43', 'center'); ctx.globalAlpha = 1; }
   txt('SURGE', 18, VH - 20, 14, '#ffffff');
   bar(82, VH - 32, 170, 14, S.surgeT > 0 ? S.surgeT / 8 : S.surge / 100, S.surge >= 100 && Math.floor(S.t * 4) % 2 ? '#fff3a0' : '#ffb443');
-  if (S.surge >= 100) txt('SPACE', 262, VH - 20, 14, '#ffde43');
+  if (S.surgeT > 0) txt('ACTIVE', 262, VH - 20, 14, '#ffde43');
   txt('DASH', 330, VH - 20, 14, S.p.dashCd > 0 ? '#777777' : '#9fd6ff'); bar(380, VH - 32, 60, 14, 1 - Math.max(0, S.p.dashCd) / DASH_CD, '#9fd6ff');
   // weapon slots: 3 boxes, big icon + level
   for (let i = 0; i < 3; i++) {
@@ -1483,7 +1484,7 @@ function hud(st) {
   abs.forEach((a, i) => { const bx = 18 + i * 34, by = 170; px(bx, by, 30, 30, '#1b1b24'); px(bx + 2, by + 2, 26, 26, '#3a3a46'); drawIcon(AB[a].icon, bx + 15, by + 14, 0.45); txt('' + S.ab[a], bx + 24, by + 28, 11, '#ffffff', 'center'); });
   if (botOn) { const a = 0.75 + 0.25 * Math.sin(S.t * 4); ctx.globalAlpha = a; txt('AUTOPILOT  ·  press T to take control', VW / 2, 104, 15, '#55f5c0', 'center'); ctx.globalAlpha = 1; }
   if (S.banner.t > 0) { ctx.globalAlpha = Math.min(1, S.banner.t); txt(S.banner.text, VW / 2, 200, 48, '#ffffff', 'center'); ctx.globalAlpha = 1; }
-  if (S.t < 10 && !S.offer) txt('Chests: walk into them  ·  WASD move  ·  CLICK dash (toward cursor)  ·  scroll zoom  ·  E aim  ·  SPACE Surge  ·  T autopilot  ·  M sound', VW / 2, VH - 92, 15, '#ffffff', 'center');
+  if (S.t < 10 && !S.offer) txt('Chests: walk into them  ·  WASD move  ·  CLICK dash (toward cursor)  ·  scroll zoom  ·  E aim  ·  Surge fires automatically  ·  T autopilot  ·  M sound', VW / 2, VH - 92, 15, '#ffffff', 'center');
   if (S.offer) cardScreen();
   else if (S.paused) overlay('Paused', 'Click anywhere to resume');
   if (S.dead && botOn) overlay('The bot died', 'Wave ' + S.wave + '  ·  ' + S.kills + ' kills  ·  restarting...');
