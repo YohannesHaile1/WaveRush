@@ -18,7 +18,6 @@ Open `spike/castle.html` in a modern desktop browser (Chrome, Edge or Firefox). 
 | **Left click** | Dash toward the cursor (0.25 s cooldown; you can't be hit while dashing) |
 | **Mouse wheel** | Zoom in and out (smooth) |
 | **E** | Toggle auto-aim / manual aim (manual aims the gun weapons at your cursor) |
-| **Space** | Activate **Surge** when its meter is full (faster, stronger for 8 s) |
 | **1 / 2 / 3** or click | Pick a card on the chest / level-up screen |
 | **R** | Reroll the cards (2 per run) |
 | **Esc** | Pause. Click anywhere to resume |
@@ -31,11 +30,13 @@ Open `spike/castle.html` in a modern desktop browser (Chrome, Edge or Firefox). 
 1. **Choose a starting weapon** from 3 random options, then open the 3 chests around you.
 2. **Survive the wave.** Monsters pour in through the four gates, with **huge swarms** every few seconds (each one announced 2 s ahead, with its gate flashing red). Waves start short and get longer.
 3. **Clear every monster.** The last few rush toward you and red arrows point to any off-screen.
-4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map. Until you step in, an **after-wave swarm** keeps coming and ramps up hard, so you can farm extra XP. After 1 minute it gets drastically harder, by about 75 s it overwhelms you, and nobody survives past about 90 s. Swarms only send mini-bosses that close in (Berserkers and Slime Kings), never ranged ones.
+4. **Walk into the portal** that opens in the middle of the map to start the next wave on a new map. Until you step in, an **after-wave swarm** keeps coming and ramps up hard, so you can farm extra XP. After 1 minute it gets drastically harder, by about 75 s it overwhelms you, and nobody survives past about 90 s. Swarms only send Berserkers and Slime Kings.
 5. After the final wave, the portal takes you to **The Void** for the **boss fight**.
 6. Beat the boss and the **Endless Swarm** begins. It escalates nonstop and always ends your run within about a minute. Your score is how long you last.
 
 XP gems fly to you as soon as monsters drop them.
+
+**Surge** fills as you kill monsters and fires automatically when the bar is full: +67% attack speed, +25% damage and +30% movement speed for 8 seconds.
 
 **Enemy health adapts to you.** After each wave, your build's DPS (shown top-right) is compared with an average build at the same number of picks. If you're stronger, the next wave's monsters, mini-bosses and boss get tougher (up to 2.5×). If you're weaker, they get a little easier (down to 0.75×).
 
@@ -87,13 +88,13 @@ XP gems fly to you as soon as monsters drop them.
 
 | Mini-boss | Ability |
 |---|---|
-| **Dark Wizard** | Keeps its distance and **shoots fireballs**. Dash to dodge |
+| **Dark Wizard** | **Blinks next to you**, glows, then lets off an **arcane burst**. Step or dash out of the ring |
 | **Berserker** | Flashes a warning line, then **charges** straight through where you stood |
-| **Stone Golem** | Huge and tanky. **Throws boulders** where you're heading |
+| **Stone Golem** | Huge and tanky. When it reaches you it **slams the ground**. Get out of the red ring |
 | **Slime King** | Oozes out slimes as it moves and **splits into 4 slimes** when killed |
-| **Necromancer** | Keeps away and **raises skeletons** around itself |
+| **Necromancer** | Walks at you and **raises skeletons** around itself |
 
-Most mini-bosses have a chance to drop a chest.
+No monster except the final boss has a ranged attack. Most mini-bosses have a chance to drop a chest.
 
 ### Arenas
 

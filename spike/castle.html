@@ -639,6 +639,7 @@ function update(dt) {
   if (p.inv > 0) p.inv -= dt;
   if (lv('regen') && !S.dead) p.hp = Math.min(st.maxHp, p.hp + 0.8 * lv('regen') * dt);   // Regeneration
   if (S.surgeT > 0) S.surgeT -= dt;
+  if (S.surge >= 100 && S.surgeT <= 0 && !S.dead) { S.surge = 0; S.surgeT = 8; banner('SURGE!', 1.2); sfx('surge'); }   // automatic Surge
   if (S.shake > 0) S.shake = Math.max(0, S.shake - dt * 30);
   if (S.red > 0) S.red -= dt;
   if (S.banner.t > 0) S.banner.t -= dt;
@@ -763,14 +764,26 @@ function update(dt) {
       if (e.swell < 0 && d < 70) e.swell = 0.75;
       if (e.swell >= 0) { e.swell -= dt; if (e.swell <= 0) { e.dead = true; S.kills++; S.score += ET.shroom.sc; S.orbs.push({ x: e.x, y: e.y, v: ET.shroom.xp, home: true, ph: 0 }); burst(e, true); } continue; }
     }
+    if (e.tel > 0) {   // winding up a close-range attack: stand still, then hit inside the ring
+      e.tel -= dt;
+      if (e.tel <= 0) {
+        e.tel = 0; ring(e.x, e.y, e.telR, `rgb(${e.telCol})`, 0.35); particles(e.x, e.y, `rgb(${e.telCol})`, 24, 260); S.shake = Math.max(S.shake, e.type === 'golem' ? 9 : 4);
+        sfx(e.type === 'golem' ? 'slam' : 'zap', e.x, e.y);
+        if (dist(e, p) < e.telR + p.r && p.inv <= 0) hurtPlayer(e.telDmg);
+      }
+      if (dist(e, p) < e.r + p.r) hurtPlayer(ET[e.type].dmg * e.dmgMul);
+      continue;
+    }
     let dx = (p.x - e.x) / (d || 1), dy = (p.y - e.y) / (d || 1);
-    if (e.type === 'wizard') {   // keeps its distance, strafes, and lobs fireballs
-      e.castT = (e.castT ?? 1.5) - dt;
-      const tail = S.phase === 'wave' && S.toSpawn === 0 && S.enemies.length <= 10;   // last few: stop kiting and come at you
-      const away = tail ? 1 : d < 260 ? -1 : d > 420 ? 1 : 0, sx = -dy, sy = dx, side = e.id % 2 ? 1 : -1, strafe = tail ? 0 : 0.7;
-      dx = dx * away + sx * side * strafe; dy = dy * away + sy * side * strafe; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
-      if (e.castT <= 0.5 && d < 700) e.charging = true;
-      if (e.castT <= 0) { e.castT = 2.2; e.charging = false; if (d < 700) { sfx('wizcast', e.x, e.y); const a = Math.atan2(p.y - e.y, p.x - e.x); for (const off of S.wave >= 8 ? [-0.18, 0, 0.18] : [0]) S.eproj.push({ kind: 'fire', x: e.x, y: e.y - 20, vx: Math.cos(a + off) * 270, vy: Math.sin(a + off) * 270, r: 16, dmg: 14 * e.dmgMul, life: 3.5 }); } }
+    if (e.type === 'wizard') {   // blinks next to you, then an arcane burst around itself (no ranged attacks)
+      e.castT = (e.castT ?? 2.5) - dt;
+      if (e.castT <= 0 && !e.tel && d < 650) {
+        e.castT = 4.2; const a = Math.random() * 6.283;
+        particles(e.x, e.y, '#c07cff', 16, 200);
+        e.x = Math.max(WALL_S + e.r, Math.min(MW - WALL_S - e.r, p.x + Math.cos(a) * 130)); e.y = Math.max(WALL_T + e.r, Math.min(MH - WALL_S - e.r, p.y + Math.sin(a) * 130)); pushOut(e);
+        particles(e.x, e.y, '#c07cff', 16, 200); sfx('wizcast', e.x, e.y);
+        e.tel = 0.7; e.telMax = 0.7; e.telR = 120; e.telDmg = 16 * e.dmgMul; e.telCol = '155,76,255';
+      }
     }
     if (e.type === 'berserker') {   // flashes a warning line, then charges straight at you
       e.bsT = (e.bsT ?? 2.5) - dt;
@@ -786,8 +799,7 @@ function update(dt) {
     }
     if (e.type === 'necro') {   // keeps away and raises skeletons
       e.castT = (e.castT ?? 2) - dt;
-      const tail = S.phase === 'wave' && S.toSpawn === 0 && S.enemies.length <= 10, away = tail ? 1 : d < 300 ? -1 : d > 460 ? 1 : 0, side = e.id % 2 ? 1 : -1, strafe = tail ? 0 : 0.6;
-      const sx = -dy, sy = dx; dx = dx * away + sx * side * strafe; dy = dy * away + sy * side * strafe; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+      const tail = S.phase === 'wave' && S.toSpawn === 0 && S.enemies.length <= 10;   // walks straight at you (no kiting)
       if (e.castT <= 0.6 && S.enemies.length < 430) e.charging = true;
       if (e.castT <= 0) { e.castT = 5; e.charging = false; if (S.enemies.length < 430 && !tail) { const n = 4 + Math.floor(S.wave / 3); sfx('magic', e.x, e.y); for (let i = 0; i < n; i++) { const a = i / n * 6.283; spawnEnemy('skeleton', e.x + Math.cos(a) * 60, e.y + Math.sin(a) * 60); } particles(e.x, e.y, '#5ff07a', 24, 200); } }
     }
@@ -795,10 +807,9 @@ function update(dt) {
       e.castT = (e.castT ?? 3) - dt;
       if (e.castT <= 0) { e.castT = 4; if (S.enemies.length < 430 && !(S.phase === 'wave' && S.toSpawn === 0 && S.enemies.length <= 10)) { for (let i = 0; i < 3; i++) spawnEnemy('slime', e.x + (Math.random() - 0.5) * 70, e.y + (Math.random() - 0.5) * 70); sfx('squish', e.x, e.y); } }
     }
-    if (e.type === 'golem') {   // hurls boulders that land where you were standing
-      e.throwT = (e.throwT ?? 2.5) - dt;
-      if (e.throwT <= 0) { e.throwT = 3.4; if (d > 160 && d < 800) { sfx('grunt', e.x, e.y); S.eproj.push({ kind: 'boulder', sx: e.x, sy: e.y - 40, x: e.x, y: e.y, tx: p.x + p.vx * 0.6, ty: p.y + p.vy * 0.6, t: 0, dur: 1.15, r: 105, dmg: 28 * e.dmgMul }); e.throwAnim = 0.3; } }
-      if (e.throwAnim > 0) e.throwAnim -= dt;
+    if (e.type === 'golem') {   // slams the ground when it reaches you (no boulders)
+      e.throwT = (e.throwT ?? 1.5) - dt;
+      if (e.throwT <= 0 && !e.tel && d < 180) { e.throwT = 3.2; sfx('grunt', e.x, e.y); e.tel = 0.8; e.telMax = 0.8; e.telR = 150; e.telDmg = 28 * e.dmgMul; e.telCol = '224,72,72'; }
     }
     if (ET[e.type].jitter) { const j = Math.sin(S.t * (e.type === 'spider' ? 11 : 7) + e.id) * ET[e.type].jitter; const nx = dx - dy * j, ny = dy + dx * j; dx = nx; dy = ny; }
     if (!ET[e.type].fly && blocked(e.x + dx * (e.r + 22), e.y + dy * (e.r + 22), e.r)) {
@@ -806,7 +817,7 @@ function update(dt) {
       const nx = dx * c - dy * sn, ny = dx * sn + dy * c; dx = nx; dy = ny;
     }
     const straggler = S.phase === 'wave' && S.toSpawn === 0 && !S.swarm.warned && S.enemies.length <= 10 ? 2.4 : 1;
-    const spd = e.sp * straggler * (e.throwAnim > 0 ? 0 : 1) * (e.charging ? 0.3 : 1);
+    const spd = e.sp * straggler * (e.charging ? 0.3 : 1);
     e.x += dx * spd * dt; e.y += dy * spd * dt;
     const cx = (e.x / CS) | 0, cy = (e.y / CS) | 0;
     for (let ix = -1; ix <= 1; ix++) for (let iy = -1; iy <= 1; iy++) {
@@ -832,7 +843,7 @@ function update(dt) {
 
   for (const o of S.orbs) {
     const d = dist(o, p); o.ph += dt * 4;
-    if (o.home || d < PICKUP_RADIUS) { o.home = true; const v = 900 * dt; o.x += (p.x - o.x) / (d || 1) * Math.min(v, d); o.y += (p.y - o.y) / (d || 1) * Math.min(v, d); }
+    if (o.home || d < PICKUP_RADIUS) { o.home = true; const v = Math.max(1600, d * 5) * dt; o.x += (p.x - o.x) / (d || 1) * Math.min(v, d); o.y += (p.y - o.y) / (d || 1) * Math.min(v, d); }
     if (d < p.r + 10) { o.dead = true; sfx('xp'); S.xp += o.v * (1 + 0.12 * lv('xpgain')); }
   }
   S.orbs = S.orbs.filter(o => !o.dead);
@@ -1107,6 +1118,8 @@ function botSteer(dt) {
       if (!q.hit && d > q.r && d - q.r < 75) tryDash((q.x - p.x) / d, (q.y - p.y) / d);
     }
   }
+  // close-range wind-ups (wizard burst, golem slam): get out of the ring
+  for (const e of S.enemies) if (e.tel > 0) { const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1; if (d < e.telR + 50) { fx += dx / d * 5; fy += dy / d * 5; if (d < e.telR + p.r && e.tel < 0.3) tryDash(dx / d, dy / d); } }
   // berserker charges: step out of the lane
   for (const e of S.enemies) if (e.type === 'berserker' && e.bs) {
     const cx = Math.cos(e.dir), cy = Math.sin(e.dir), rx = p.x - e.x, ry = p.y - e.y, along = rx * cx + ry * cy, perp = -rx * cy + ry * cx;
@@ -1296,9 +1309,10 @@ function drawEnemy(e) {
   if (e.type === 'spider') { sy = 1 + Math.sin(e.ph) * 0.12; }
   if (e.type === 'goblin' || e.type === 'skeleton') oy = -Math.abs(Math.sin(e.ph * 0.9)) * 4;
   if (e.type === 'ogre' || e.type === 'shroom') oy = -Math.abs(Math.sin(e.ph * 0.6)) * 3;
-  if (e.type === 'golem') oy = e.throwAnim > 0 ? -10 : -Math.abs(Math.sin(e.ph * 0.35)) * 5;
+  if (e.type === 'golem') oy = e.tel > 0 ? -10 : -Math.abs(Math.sin(e.ph * 0.35)) * 5;
   if (e.type === 'necro' && e.charging) { ctx.globalAlpha = 0.4 + 0.3 * Math.sin(S.t * 25); ctx.fillStyle = '#5ff07a'; ctx.beginPath(); ctx.arc(e.x, e.y, 46, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
   if (e.type === 'slimeking') { const b = Math.sin(e.ph * 0.6); sx = 1 + b * 0.08; sy = 1 - b * 0.08; }
+  if (e.tel > 0) { const k = 1 - e.tel / e.telMax; ctx.fillStyle = `rgba(${e.telCol},${0.12 + 0.2 * k})`; ctx.beginPath(); ctx.arc(e.x, e.y, e.telR * Math.max(0, k), 0, 6.283); ctx.fill(); ctx.strokeStyle = `rgba(${e.telCol},0.9)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, e.telR, 0, 6.283); ctx.stroke(); }
   if (e.type === 'wizard' && e.charging) { ctx.globalAlpha = 0.45 + 0.3 * Math.sin(S.t * 30); ctx.fillStyle = '#c07cff'; ctx.beginPath(); ctx.arc(e.x + 28, e.y - 22, 24, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
   if (e.boss && e.state === 'vanish') ctx.globalAlpha = Math.max(0.05, e.stT / 0.6);
   if (e.boss && e.state === 'spiral') { ctx.globalAlpha = 0.35; ctx.fillStyle = '#9b4cff'; ctx.beginPath(); ctx.arc(e.x, e.y, 90 + Math.sin(S.t * 20) * 8, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; }
@@ -1348,8 +1362,8 @@ function render() {
   // XP gems: big, glowing, bobbing
   for (const o of S.orbs) {
     const big = o.v >= 3, by = Math.sin(o.ph) * 3;
-    ctx.globalAlpha = 0.28 + Math.sin(o.ph * 1.5) * 0.1; ctx.fillStyle = big ? '#b077ff' : '#55f5c0'; ctx.beginPath(); ctx.arc(o.x, o.y + by, big ? 15 : 11, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
-    spr(big ? 'gemB' : 'gem', o.x, o.y + by, big ? { sx: 1.05, sy: 1.05 } : { sx: 0.8, sy: 0.8 });
+    ctx.globalAlpha = 0.28 + Math.sin(o.ph * 1.5) * 0.1; ctx.fillStyle = big ? '#b077ff' : '#55f5c0'; ctx.beginPath(); ctx.arc(o.x, o.y + by, big ? 9 : 6, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1;
+    spr(big ? 'gemB' : 'gem', o.x, o.y + by, big ? { sx: 0.7, sy: 0.7 } : { sx: 0.5, sy: 0.5 });
   }
   if (S.phase === 'portal') {
     const k = Math.min(1, S.portalT), r = 70 * k;
@@ -1468,7 +1482,7 @@ function hud(st) {
   if (S.dpsNoteT > 0 && S.lastDps) { S.dpsNoteT -= 1 / 60; ctx.globalAlpha = Math.min(1, S.dpsNoteT); txt('Your DPS ' + Math.round(S.lastDps) + '  ->  enemy health x' + S.hpScale.toFixed(2), VW / 2, 240, 18, '#ffde43', 'center'); ctx.globalAlpha = 1; }
   txt('SURGE', 18, VH - 20, 14, '#ffffff');
   bar(82, VH - 32, 170, 14, S.surgeT > 0 ? S.surgeT / 8 : S.surge / 100, S.surge >= 100 && Math.floor(S.t * 4) % 2 ? '#fff3a0' : '#ffb443');
-  if (S.surge >= 100) txt('SPACE', 262, VH - 20, 14, '#ffde43');
+  if (S.surgeT > 0) txt('ACTIVE', 262, VH - 20, 14, '#ffde43');
   txt('DASH', 330, VH - 20, 14, S.p.dashCd > 0 ? '#777777' : '#9fd6ff'); bar(380, VH - 32, 60, 14, 1 - Math.max(0, S.p.dashCd) / DASH_CD, '#9fd6ff');
   // weapon slots: 3 boxes, big icon + level
   for (let i = 0; i < 3; i++) {
@@ -1483,7 +1497,7 @@ function hud(st) {
   abs.forEach((a, i) => { const bx = 18 + i * 34, by = 170; px(bx, by, 30, 30, '#1b1b24'); px(bx + 2, by + 2, 26, 26, '#3a3a46'); drawIcon(AB[a].icon, bx + 15, by + 14, 0.45); txt('' + S.ab[a], bx + 24, by + 28, 11, '#ffffff', 'center'); });
   if (botOn) { const a = 0.75 + 0.25 * Math.sin(S.t * 4); ctx.globalAlpha = a; txt('AUTOPILOT  ·  press T to take control', VW / 2, 104, 15, '#55f5c0', 'center'); ctx.globalAlpha = 1; }
   if (S.banner.t > 0) { ctx.globalAlpha = Math.min(1, S.banner.t); txt(S.banner.text, VW / 2, 200, 48, '#ffffff', 'center'); ctx.globalAlpha = 1; }
-  if (S.t < 10 && !S.offer) txt('Chests: walk into them  ·  WASD move  ·  CLICK dash (toward cursor)  ·  scroll zoom  ·  E aim  ·  SPACE Surge  ·  T autopilot  ·  M sound', VW / 2, VH - 92, 15, '#ffffff', 'center');
+  if (S.t < 10 && !S.offer) txt('Chests: walk into them  ·  WASD move  ·  CLICK dash (toward cursor)  ·  scroll zoom  ·  E aim  ·  Surge fires automatically  ·  T autopilot  ·  M sound', VW / 2, VH - 92, 15, '#ffffff', 'center');
   if (S.offer) cardScreen();
   else if (S.paused) overlay('Paused', 'Click anywhere to resume');
   if (S.dead && botOn) overlay('The bot died', 'Wave ' + S.wave + '  ·  ' + S.kills + ' kills  ·  restarting...');
